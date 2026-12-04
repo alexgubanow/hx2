@@ -32,13 +32,14 @@ public:
     float   spreadN() const;           // tension max-min in window
     bool    stable() const;
 
-    // Blocking averaged capture (keeps polling `other` so it doesn't go stale).
-    bool captureMean(int32_t& out, Channel* other = nullptr);
-    bool tare(Channel* other = nullptr);
-    bool calibrate(float knownN, Channel* other = nullptr);   // known force on the nose
+    // Blocking averaged capture (CAL_SAMPLES samples, ~2 s at 10 SPS).
+    bool captureMean(int32_t& out);
+    bool tare();
+    bool calibrate(float knownN);                             // known force on the nose
     bool calibrateTension(float knownTensionN);                // sets k from rig
 
     char name() const { return name_; }
+    void setName(char n) { name_ = n; }
     int32_t lastRaw() const { return lastRaw_; }
 
     ChannelCal cal = defaultCal();

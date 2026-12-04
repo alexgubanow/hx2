@@ -59,12 +59,11 @@ bool Channel::stable() const {
     return online() && count_ == FILTER_LEN && spreadN() < STABLE_SPREAD;
 }
 
-bool Channel::captureMean(int32_t& out, Channel* other) {
+bool Channel::captureMean(int32_t& out) {
     int64_t sum = 0;
     uint8_t n = 0;
     uint32_t last = millis();
     while (n < CAL_SAMPLES) {
-        if (other) other->poll();
         if (poll()) {
             sum += lastRaw_;
             ++n;
@@ -72,23 +71,23 @@ bool Channel::captureMean(int32_t& out, Channel* other) {
         } else if (millis() - last > HX_TIMEOUT_MS) {
             return false;
         }
-        yield();
+        delay(1);   // let the CPU idle between samples
     }
     out = static_cast<int32_t>(sum / n);
     return true;
 }
 
-bool Channel::tare(Channel* other) {
+bool Channel::tare() {
     int32_t m;
-    if (!captureMean(m, other)) return false;
+    if (!captureMean(m)) return false;
     cal.offset = m;
     return true;
 }
 
-bool Channel::calibrate(float knownN, Channel* other) {
+bool Channel::calibrate(float knownN) {
     if (knownN <= 0.0f) return false;
     int32_t m;
-    if (!captureMean(m, other)) return false;
+    if (!captureMean(m)) return false;
     const float delta = static_cast<float>(m - cal.offset);
     if (fabsf(delta) < 500.0f) return false;   // nothing on the probe / not tared
     cal.countsPerN = delta / knownN;           // sign handles swapped A+/A-

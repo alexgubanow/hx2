@@ -74,9 +74,9 @@ The fixture sets `s`, not the printer, so the reading **doesn't depend on the
 printer's belt span length**. It's the same math on a Voron, a Core One or a
 Bambu-style frame, as long as the fixture fits on a free straight span.
 
-Two probes (A and B) each have their own load cell and HX711. They connect to
-one MCU, which shows A, B and Δ = A − B. Each channel is calibrated on its own,
-and the calibration is stored on the device.
+Two probes (A and B) each have their own load cell, HX711 and ESP32-S3 board. The two
+boards link over BLE, and both show A, B and Δ = A − B. Each probe is calibrated on
+its own board, and the calibration is stored there.
 
 Full derivation, error budget, and how to compare with the Hz/pluck method:
 [docs/measurement.md](docs/measurement.md).
@@ -85,15 +85,16 @@ Full derivation, error budget, and how to compare with the Hz/pluck method:
 
 | Part | Choice | Notes |
 |---|---|---|
-| MCU | **RP2040** Pi Pico for the PoC; **RP2354A** (RP2350 with 2 MB flash in package) on the custom PCB | [docs/mcu.md](docs/mcu.md) |
-| ADC | 2× HX711 module | one per channel, **inside the probe head**, 10 SPS mode |
+| MCU | **ESP32-S3**: dev board for the PoC, ESP32-S3-WROOM-1 module on the custom PCB | [docs/mcu.md](docs/mcu.md) |
+| Power | 2 or 3× AAA through a buck-boost to 3.3 V, or USB-C | [docs/power.md](docs/power.md) |
+| ADC | 2× HX711 module | one per probe/board, **inside the probe head**, 10 SPS mode |
 | Sensor | 2× load cell | PoC: salvaged spoon-scale cells. Later: one documented standard cell |
-| Display | 0.96" SSD1306 128×64 OLED, I²C | white or green, no e-ink (too slow for live adjusting) |
+| Display | OLED: 0.91" 128×32 or 0.96" 128×64 I²C, or 1.3" 128×64 SPI (build-time choice) | white or green, no e-ink (too slow for live adjusting) |
 | Probe | printed frame, 2× posts of 3× MR105ZZ bearings, printed nose sleeve on the cell | model, parameters and assembly in [cad/](cad/) |
 
 ![HX2 probe v1 (draft)](docs/img/hx2-probe-v1.png)
 
-Rough cost: **≈ $15–25** for the electronics plus printed parts. BOM: [docs/bom.md](docs/bom.md).
+Rough cost: **≈ $20–35** for the electronics plus printed parts. BOM: [docs/bom.md](docs/bom.md).
 
 ## Repo layout
 
@@ -101,13 +102,15 @@ Rough cost: **≈ $15–25** for the electronics plus printed parts. BOM: [docs/
 hx2/
 ├── README.md
 ├── LICENSE              MIT
+├── platformio.ini       firmware build (ESP32-S3); sources in firmware/
 ├── docs/
 │   ├── measurement.md   method, math, Hz comparison, error budget
-│   ├── mcu.md           PoC on RP2040, RP2354A for the PCB
+│   ├── mcu.md           ESP32-S3: PoC dev board, module on the PCB, pins
+│   ├── power.md         2–3× AAA, buck-boost, battery life
 │   ├── bom.md           parts list, cheap/local options, donor scales
 │   ├── risks.md         assumptions & design risks, with validation tests
 │   └── img/             probe renders
-├── firmware/            PlatformIO project (RP2040/RP2350, Arduino-Pico core)
+├── firmware/            src/ + include/ (Arduino-ESP32 core)
 ├── hardware/            wiring, schematic, later the custom PCB
 ├── cad/                 probe fixture models + geometry parameters
 └── tools/
@@ -117,7 +120,7 @@ hx2/
 ## Roadmap
 
 - [x] **v0: design.** Method, MCU choice, BOM, risks, firmware (builds, untested), probe v1 model
-- [ ] **v0.1: bench electronics.** RP2040 dev board, two HX711s and an OLED on a breadboard, raw counts,
+- [ ] **v0.1: bench electronics.** two ESP32-S3 dev boards, each with one HX711 and an OLED, linked over BLE; raw counts,
       check noise and drift with the load cells clamped to a desk
 - [ ] **v0.2: calibration rig.** A belt over a bearing with hanging masses (known tension).
       Prove that force-to-tension works and measure the stretch and bending corrections
@@ -126,8 +129,8 @@ hx2/
 - [ ] **v0.4: on-printer.** Siboor Trident AWD 300. Compare with the pluck/Hz method
 - [ ] **v0.5: probe family.** Probe heads for 6/9 mm belts and short spans.
       Stacked-belt (double-decker) head for Voron-style layouts
-- [ ] **v0.6: custom PCB.** RP2354A (2 MB flash in package, 12 MHz crystal) plus HX711 connectors, OLED header, USB-C, LiPo charging
-- [ ] **v1.0: handheld product.** Enclosure, battery, hold/tare buttons, documented build
+- [ ] **v0.6: custom PCB.** ESP32-S3-WROOM-1 module, buck-boost from 2–3× AAA, USB-C, HX711 connector, OLED header (one board per probe)
+- [ ] **v1.0: handheld product.** Enclosure with AAA holder, auto-off, hold/tare buttons, documented build
 - [ ] later: show Hz-equivalent at a chosen span, BLE readout/logging, built-in pluck (mic) mode
       to cross-check
 

@@ -1,9 +1,12 @@
 #include "hx711.h"
 
 // SCK high for >60 us powers the HX711 down, so the ~50 us bit-bang must not be
-// interrupted (USB/timer ISRs). A PIO state machine can replace this later.
-#define HX_CRITICAL_BEGIN() noInterrupts()
-#define HX_CRITICAL_END()   interrupts()
+// interrupted (USB/timer ISRs).
+// noInterrupts() is not reliable on ESP32, so use a FreeRTOS critical section
+// (masks interrupts on this core and blocks the other core from the same lock).
+static portMUX_TYPE hxMux = portMUX_INITIALIZER_UNLOCKED;
+#define HX_CRITICAL_BEGIN() portENTER_CRITICAL(&hxMux)
+#define HX_CRITICAL_END()   portEXIT_CRITICAL(&hxMux)
 
 void Hx711::begin(uint8_t dout, uint8_t sck) {
     dout_ = dout;

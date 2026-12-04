@@ -7,7 +7,7 @@ Verify locally.
 
 | Qty | Part | Source | Price | Notes |
 |---|---|---|---|---|
-| 1 | Raspberry Pi Pico (RP2040, 2 MB flash, micro-USB) | [rcl.lt AKOMRPIPI](https://rcl.lt/products/akomrpipi-raspberry-pi-pico-rp2040-arm-cortex-m0) | 7.50 € | headers probably not soldered. Needs a micro-USB **data** cable |
+| 1 | ESP32-S3 dev board | own stock | — | use the native **USB** port for flashing and the serial console |
 | 2 (+1 spare) | HX711 module, ~20×16 mm, pins VCC/GND/DT/SCK | [rcl.lt ABA04](https://rcl.lt/products/aba04-svorio-jutiklio-modulis-hx711) | 2.20 € ea (1.96 € @4+) | **module only, no load cell** |
 | 2 | Load cell, **salvaged from digital spoon scales** | own stock | — | capacity and output unknown, see checks below |
 | 1 | 0.96" 128×64 OLED | own stock | — | almost certainly SSD1306. Must be the **4-pin I²C** version |
@@ -34,25 +34,28 @@ load cell. Only digital lines (VCC, GND, DT, SCK) run down the cable, so the
 
 | # | Qty | Part | Example / spec | ~Cost | Notes |
 |---|---|---|---|---|---|
-| 1 | 1 | MCU | RP2040 dev board: Raspberry Pi Pico or Waveshare RP2040-Zero | $3–5 | see [mcu.md](mcu.md) |
+| 1 | 2 | MCU | ESP32-S3 dev board (DevKitC-1, S3-Zero or S3 Super Mini), one per probe | $3–6 ea | see [mcu.md](mcu.md) |
 | 2 | 2 | Load cell | 1 kg aluminium bar cell, ~80×12.7×12.7 mm, 4-wire | $1–3 ea | often sold as a kit with an HX711 |
 | 3 | 2 | ADC | HX711 module (green or purple) | $0.5–1.5 ea | check the RATE pin is at 10 SPS |
-| 4 | 1 | Display | 0.96" SSD1306 128×64 I²C OLED, **white or green** | $2–3 | 1.3" SH1106 if you want bigger digits (one-line change) |
-| 5 | 1 | Button | 6×6 tactile switch | <$0.2 | TARE (short) / HOLD (long), on GP14 |
+| 4 | 2 | Display | OLED, **white or green**: 0.91" SSD1306 128×32 I²C, 0.96" SSD1306 128×64 I²C or 1.3" SH1106 128×64 SPI | $2–4 | one per board; pick the matching firmware env |
+| 5 | 2 | Button | 6×6 tactile switch | <$0.2 | TARE (short) / HOLD (long), on GPIO2 |
 | 6 | 2 | Probe connector | GX12 4-pin aviation pair **or** JST-XH 4-pin | $0.5–1.5 | makes probes replaceable |
 | 7 | — | Wire | 4-core shielded or twisted cable, 0.5–1 m per probe | $1 | shield to GND at the HX711 end |
 | 8 | — | Misc | perfboard, headers, heat-shrink | $1 | |
 
-**Electronics total: about $10–18.**
+**Electronics total: about $15–28** (two boards, each with its own display and button).
 
 ### Later (v1 handheld; goes on the custom PCB)
 
 | Part | Example | ~Cost |
 |---|---|---|
-| 1S LiPo 500–1000 mAh or 18650 + holder | — | $2–4 |
-| USB-C charger with protection | TP4056 USB-C module (protected version) | $0.5–1 |
+| MCU module | ESP32-S3-WROOM-1-N8 | $3–4 |
+| 2× or 3× AAA holder | PCB-mount or wired | $0.5–1 |
+| Buck-boost to 3.3 V | TI TPS63802 + its inductor (see [power.md](power.md)) | $1.5–2.5 |
+| Power path | Schottky (USB) + P-MOSFET (battery), 100 k | $0.3 |
+| USB-C | 16-pin receptacle, 2× 5.1 k CC, USBLC6-2 ESD | $0.5 |
 | Slide switch | SS12D00 | $0.1 |
-| Battery divider | 2× 100 k resistors to an ADC pin | — |
+| Battery divider | 2× 1 M + 100 nF to GPIO1 | — |
 
 ## Probe v1 (per probe, see [cad/](../cad/))
 

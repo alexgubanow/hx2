@@ -2,58 +2,86 @@
 
 **Decision:**
 
-- **Proof of concept:** RP2040 (Raspberry Pi Pico).
-- **Custom PCB:** **RP2354A**, the RP2350A with 2 MB of flash stacked inside the package. Raspberry Pi SC1511. As of 2026-11, DigiKey has it at €1.02 for one and €0.89 on a 3,400-unit reel.
+- **Proof of concept:** ESP32-S3 dev boards (DevKitC-1, S3-Zero or S3 Super Mini), on hand since 2026-12.
+- **Custom PCB:** an **ESP32-S3 module**, the same chip as the PoC, so the firmware carries over unchanged.
+- **Power:** 2 or 3 AAA cells through a buck-boost regulator. See [power.md](power.md).
 - **Assembly:** the PCB is hand-assembled, so parts can come from DigiKey as well as LCSC.
 
-## Why RP2354A
+## Why an ESP32-S3 module
 
-| Need | RP2354A |
+| Need | ESP32-S3 module |
 |---|---|
-| **Same firmware as the PoC** | Arduino-Pico core, board `rpipico2` or a generic RP2350 target. The HX711, U8g2 and storage code is unchanged |
-| **No external flash or EEPROM** | 2 MB flash in the package holds the firmware and the calibration (EEPROM emulation in the last sector, versioned struct with CRC) |
-| **USB** | USB 1.1 device. UF2 drag-and-drop bootloader in ROM, so no programmer is needed. CDC serial console for calibration and CSV logging |
-| **Headroom** | 2× Cortex-M33 at 150 MHz (or the Hazard3 RISC-V cores), 520 KB SRAM, 30 GPIO (needs about 9) |
-| **Battery** | Much better low-power modes than the RP2040, and a switching core regulator |
-| **Cost** | ≈ €1 for the chip, a crystal and an inductor. Cheaper than any crystal-less-USB STM32 with similar headroom |
+| **Same firmware as the PoC** | Arduino-ESP32 core, same pins and build as the dev boards |
+| **No RF or flash design** | The module has the flash, crystal, RF matching and antenna, all pre-certified. The PCB only adds power, USB and connectors |
+| **USB** | Native USB (GPIO19/20) for flashing and the serial console. No USB-UART chip and no auto-reset circuit needed |
+| **Headroom** | 2× 240 MHz cores (run at 80 MHz to save power), 512 KB SRAM, ~36 usable GPIO (needs about 10) |
+| **Battery** | Deep sleep with button wake gives a soft power switch. See [power.md](power.md) |
+| **Later** | BLE or Wi-Fi readout and logging come for free (roadmap item) |
 
-### Parts it still needs
+### Which module
 
-Copy Raspberry Pi's *Hardware design with RP2350* minimal design, RP2354 variant:
+| Module | Size | Pads | Hand assembly |
+|---|---|---|---|
+| **ESP32-S3-WROOM-1-N8** (recommended) | 18 × 25.5 mm | castellated edge pads + a ground pad underneath | edge pads with an iron. Ground pad: hot air, or a large via under it soldered from the back |
+| ESP32-S3-MINI-1-N8 | 15.4 × 20.5 mm | LGA, all pads underneath | stencil and reflow or hot air only |
 
-- **Crystal:** 12 MHz with its load capacitors. USB needs an accurate clock, which the internal ring oscillator isn't.
-- **Core regulator:** a switching regulator, which needs the specified inductor plus input and output capacitors. Use exactly the inductor and layout from the reference design.
-- **3.3 V supply:** an LDO, plus decoupling on each IOVDD pin and USB_OTP_VDD. Follow the reference design for the ADC AVDD supply.
-- **USB:** 27 Ω series resistors on D+/D−. USB-C needs 5.1 k pull-downs on CC1/CC2, plus ESD protection.
-- **Buttons:** BOOTSEL (QSPI_SS to GND through a resistor and a button) and RUN/reset.
-- **SWD:** SWDIO/SWCLK/GND pads for debugging with a second Pico running debugprobe.
+Use the **N8** (8 MB flash, no PSRAM) to match the dev board build (`esp32-s3-devkitc-1`). PSRAM isn't needed,
+and the octal-PSRAM variants (R8) use up GPIO33..37.
 
-### Hand assembly
+### Parts the module still needs
 
-The 60-pin QFN (7 × 7 mm, 0.4 mm pitch) has an exposed centre pad. It needs a stencil
-and reflow or hot air, not an iron. Add vias in the centre pad, and include a test point for 3.3 V and the core voltage.
+Follow Espressif's *ESP32-S3-WROOM-1 datasheet* reference schematic:
+
+- **3.3 V decoupling:** 22 µF + 100 nF close to the module's 3V3 pin.
+- **EN:** 10 k pull-up to 3.3 V and 1 µF to GND (RC power-on delay), plus a **RST** button to GND.
+- **BOOT:** a button from GPIO0 to GND. Only needed to recover a board whose firmware breaks USB;
+  normal flashing over native USB doesn't need it.
+- **USB-C:** D− to GPIO19, D+ to GPIO20, directly. 5.1 k pull-downs on CC1 and CC2, and a USB ESD
+  diode array (e.g. USBLC6-2) at the connector.
+- **Antenna keep-out:** put the module's antenna end over the board edge or over a copper-free area
+  on every layer, even if the radio stays off for now.
+- **Debug:** not needed. The S3's USB also carries JTAG.
+
+## Pins (PoC and PCB)
+
+From [`firmware/include/config.h`](../firmware/include/config.h). All exist on the DevKitC-1, S3-Zero, S3 Super Mini
+and the modules.
+
+| Function | GPIO |
+|---|---|
+| HX711 DOUT / SCK (one probe per board) | 4 / 5 |
+| Button (tare / hold, wake from sleep) | 2 |
+| OLED I²C SDA / SCL | 8 / 9 |
+| OLED SPI SCK / MOSI / DC / RES (CS tied to GND) | 11 / 10 / 12 / 13 |
+| Battery voltage (planned) | 1 (ADC1) |
+
+Avoid the strapping pins (0, 3, 45, 46), USB (19, 20), flash/PSRAM (26..37) and UART0 (43, 44).
 
 ## Considered and dropped
 
-- **Bare RP2040:** needs an external QSPI flash chip as well as the crystal. The RP2354A removes the flash chip.
-- **STM32 with crystal-less USB** (F042, F072, C071): has no crystal, flash chip or inductor, but in stock it costs more for less headroom,
-  and it can't do UF2 drag-and-drop flashing. Cheap STM32s in stock (G031, C011, F030) have **no USB**.
-- **ESP32:** dropped early. No wireless needed for v1.
+- **RP2040 / RP2354A:** the original plan (Pi Pico PoC, RP2354A PCB). Dropped when the PoC moved to ESP32-S3
+  boards: keeping one chip family avoids maintaining two firmware ports, and the module removes the
+  crystal, flash and core-regulator layout the RP2354A needed.
+- **STM32 with crystal-less USB** (F042, F072, C071): costs more for less headroom in stock, no drag-and-drop
+  flashing. Cheap STM32s in stock (G031, C011, F030) have **no USB**.
+- **Bare ESP32-S3 chip:** needs external flash, a 40 MHz crystal and RF layout. The module costs a few euros more
+  and removes all of that.
 
-## HX711 timing (any MCU)
+## HX711 timing
 
 Each HX711 runs on its own oscillator at about 10 SPS and has its **own SCK pin**
 (4 GPIO total). The firmware polls both and reads whichever is ready, so A and
 B are both updated within one ~100 ms conversion period. Each read is 25 SCK
-pulses, about 50 µs, with interrupts masked. If SCK stays high for more than 60 µs, the HX711
+pulses, about 50 µs, with interrupts masked (a FreeRTOS critical section; `noInterrupts()`
+isn't reliable on ESP32). If SCK stays high for more than 60 µs, the HX711
 powers down. Use **10 SPS** mode (RATE pin low): much lower noise than 80 SPS,
 and it rejects 50/60 Hz mains.
 
-Keep the firmware on the plain Arduino API (no PIO, no second core) unless there is a real need.
-The same code then runs on the Pico, Pico 2 and the custom board.
+Keep the firmware on the plain Arduino API (no second core, no RTOS tasks) unless there is a real need.
 
 ## PCB analog notes
 
 - **HX711 placement:** each HX711 sits in its probe head. Only VCC, GND, DOUT and SCK go down the cable.
-- **On the main board:** give each HX711 connector its own decoupling (10 µF + 100 nF), and keep the
-  cable connectors away from USB, the switching core regulator's inductor and the OLED lines.
+- **On the board:** feed the probe connector through a ferrite bead with 10 µF + 100 nF after it,
+  so the buck-boost ripple doesn't reach the HX711 excitation. Keep the connectors away from USB,
+  the regulator's inductor and the OLED lines.

@@ -80,9 +80,10 @@ Resolution isn't the problem (noise < 0.1 g against a ~150 g signal). The
 risks are elsewhere:
 
 - **Temperature drift** of zero. Tare right before measuring. Let things warm up ~1 min.
-- **Supply noise** from OLED refresh or the dev board's switching regulator (Pico) coupling
-  into the excitation voltage. Add bulk + 100 nF caps at each HX711. On the custom PCB, give
-  the HX711s a separate low-noise LDO.
+- **Supply noise** from OLED refresh or the dev board's regulator coupling
+  into the excitation voltage. Add bulk + 100 nF caps at each HX711. On the custom PCB the
+  buck-boost ripple is the main source: filter each probe feed (ferrite + 10 µF + 100 nF), see
+  [power.md](power.md).
 - **Long probe cables.** Use twisted/shielded cable and keep the HX711 **in the probe or at the
   connector**, so only digital lines run down the cable.
 - Clone HX711 boards vary (wrong RATE strapping, missing caps). Check each one.
