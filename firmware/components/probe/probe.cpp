@@ -54,11 +54,14 @@ float Probe::counts_to_tension(float counts) const {
     return tension_from_force((counts - static_cast<float>(cal.offset)) / cal.counts_per_n, cal);
 }
 
+// Readings are magnitudes. Which way the cell bends depends on its wiring and on how the
+// probe is loaded: the calibration mass and a belt press the nose in opposite directions
+// (probe v1), and only the size of the load matters.
 float Probe::force_n() const {
-    return (static_cast<float>(raw_mean()) - static_cast<float>(cal.offset)) / cal.counts_per_n;
+    return std::fabs((static_cast<float>(raw_mean()) - static_cast<float>(cal.offset)) / cal.counts_per_n);
 }
 
-float Probe::tension_n() const { return counts_to_tension(static_cast<float>(raw_mean())); }
+float Probe::tension_n() const { return std::fabs(counts_to_tension(static_cast<float>(raw_mean()))); }
 
 float Probe::spread_n() const {
     if (count_ == 0) return INFINITY;
@@ -92,6 +95,12 @@ bool calibrate_tension(Calibration& c, float measured_tension_n, float known_ten
     if (!(known_tension_n > 0.0f) || !(measured_tension_n > 0.1f)) return false;
     c.k = known_tension_n / measured_tension_n;
     return true;
+}
+
+void reset_calibration(Calibration& c) {
+    const int32_t offset = c.offset;
+    c = default_calibration();
+    c.offset = offset;
 }
 
 bool set_geometry(Calibration& c, float span_mm, float defl_mm) {

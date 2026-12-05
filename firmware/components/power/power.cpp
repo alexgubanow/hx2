@@ -10,7 +10,7 @@ constexpr const char* TAG = "power";
 }
 
 esp_err_t init(const Config& cfg) {
-    // GPIO wake sources (HX711 DOUT, button) are enabled per pin by their drivers.
+    // GPIO wake sources (HX711 DOUT) are enabled per pin by their drivers.
     ESP_RETURN_ON_ERROR(esp_sleep_enable_gpio_wakeup(), TAG, "GPIO wake");
 
     const esp_pm_config_t pm = {

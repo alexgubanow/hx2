@@ -12,10 +12,6 @@ namespace hx2 {
 static const char* TAG = "events";
 static QueueHandle_t queue;
 
-void Command::finish(bool ok) const {
-    if (reply_to) xTaskNotify(reply_to, ok ? 1 : 2, eSetValueWithOverwrite);
-}
-
 namespace events {
 
 void init() {

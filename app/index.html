@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<title>HX2</title>
+<style>
+  :root {
+    --bg: #111418; --panel: #1b2026; --line: #2c333b; --text: #e8ecf0; --dim: #8a949e;
+    --bar: #3d4a57; --fine: #e0a030; --ok: #3cc47c; --bad: #e05050; --accent: #4c9be8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: max(1rem, env(safe-area-inset-top)) 1rem 2rem; }
+  header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+  #who { flex: 1; min-width: 0; }
+  header h1 { font-size: 1.25rem; margin: 0; letter-spacing: .05em; }
+  #state { color: var(--dim); font-size: .85rem; }
+  #state .addr { font-family: ui-monospace, Consolas, monospace; }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+    border-radius: .6rem; padding: .7rem 1rem; cursor: pointer; touch-action: manipulation; }
+  button:active { background: var(--line); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.on { border-color: var(--fine); color: var(--fine); }
+
+  .belt { position: relative; height: 6.5rem; margin-bottom: .75rem; border-radius: .8rem;
+    background: var(--panel); border: 2px solid transparent; overflow: hidden; }
+  .belt.target { border-color: var(--ok); }
+  .belt .fill { position: absolute; top: 0; bottom: 0; background: var(--bar); }
+  .belt.fine .fill { background: var(--fine); }
+  .belt .notch { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px;
+    background: linear-gradient(var(--dim) 0 18%, transparent 18% 82%, var(--dim) 82%); }
+  .belt .label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.1rem; font-variant-numeric: tabular-nums; text-shadow: 0 0 .4rem var(--bg); }
+  .belt .letter { font-size: 2.2rem; font-weight: 700; }
+  .belt .value { font-size: 2.8rem; font-weight: 600; }
+  .belt .unit { font-size: 1rem; color: var(--dim); margin-left: .3rem; }
+  .belt.target .value { color: var(--ok); }
+  .belt.grams .notch { display: none; }
+  .belt.grams .value { color: var(--accent); }
+  .belt .tag { position: absolute; right: 1.1rem; bottom: .35rem; font-size: .75rem; color: var(--dim); }
+
+  .row { display: flex; gap: .6rem; margin: .75rem 0; }
+  .row > * { flex: 1; min-width: 0; }
+  .big { padding: 1.1rem; font-size: 1.2rem; }
+  .info { color: var(--dim); font-size: .9rem; display: flex; justify-content: space-between; margin: .25rem 0 1rem; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+  .seg button { flex: 1; border: 0; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.sel { background: var(--accent); color: #fff; }
+  .seg button small { display: block; font-size: .75rem; opacity: .75; }
+  #activeTarget { float: right; text-transform: none; letter-spacing: 0; color: var(--ok); font-size: .9rem; }
+  .hint { color: var(--dim); font-size: .85rem; margin: 0 0 .6rem; }
+  section { margin-top: 1.5rem; }
+  h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 0 0 .5rem; }
+  label { display: flex; align-items: center; gap: .5rem; color: var(--dim); font-size: .9rem; }
+  input { font: inherit; width: 100%; min-width: 0; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: .5rem; padding: .55rem .6rem; }
+  details { background: var(--panel); border-radius: .8rem; padding: .75rem 1rem; margin-top: 1.5rem; }
+  summary { cursor: pointer; color: var(--dim); }
+  details p { color: var(--dim); font-size: .85rem; margin: .75rem 0 .25rem; }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: .75rem; color: var(--dim); margin: .75rem 0 0; }
+  #toast { position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--line); border-radius: .6rem; padding: .6rem 1rem;
+    max-width: 90vw; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  #toast.err { border-color: var(--bad); color: var(--bad); }
+  #intro { color: var(--dim); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div id="who">
+      <h1 id="title">HX2</h1>
+      <div id="state">not connected</div>
+    </div>
+    <button id="connect" class="primary">Connect</button>
+  </header>
+
+  <div id="intro">
+    <p>Connect to either HX2 board. It shows both belts and passes every command to the other board.</p>
+    <p id="nobt" class="hidden">This browser has no Web Bluetooth. Use Chrome or Edge (Android, Windows, macOS,
+      Linux), or Bluefy on iPhone.</p>
+  </div>
+
+  <div id="ui" class="hidden">
+    <div class="belt" id="beltA"><div class="fill"></div><div class="notch"></div>
+      <div class="label"><span class="letter">A</span><span><span class="value">--</span><span class="unit">N</span></span></div>
+      <div class="tag"></div></div>
+    <div class="belt" id="beltB"><div class="fill"></div><div class="notch"></div>
+      <div class="label"><span class="letter">B</span><span><span class="value">--</span><span class="unit">N</span></span></div>
+      <div class="tag"></div></div>
+    <div class="info"><span id="diff">A − B: --</span><span id="targetText"></span></div>
+
+    <div class="row">
+      <button id="tare" class="big">Tare</button>
+      <button id="hold" class="big">Hold</button>
+    </div>
+
+    <section>
+      <h2>Target <span id="activeTarget"></span></h2>
+      <p class="hint">Select a belt type to set a default target tension on both boards at once.</p>
+      <div class="seg" id="presets">
+        <!-- firmware/main/config.hpp kTargetPresets: Voron, 105–115 Hz plucked over 150 mm -->
+        <button data-min="7.6" data-max="9.2">6 mm GT2<small>Voron 110 Hz</small></button>
+        <button data-min="11.4" data-max="13.7">9 mm GT2<small>Voron 110 Hz</small></button>
+        <button id="custom">Custom<small>min–max</small></button>
+      </div>
+      <div class="row hidden" id="customRow">
+        <label>min <input id="tmin" type="number" inputmode="decimal" step="0.1" enterkeyhint="done"></label>
+        <label>max <input id="tmax" type="number" inputmode="decimal" step="0.1" enterkeyhint="done"></label>
+        <button id="tset" disabled>Apply</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Units</h2>
+      <div class="seg" id="units"><button data-u="N">N</button><button data-u="lbf">lbf</button></div>
+    </section>
+
+    <details>
+      <summary>Setup: <span id="setupBoard">this board</span></summary>
+      <p>Belt measured by this board's probe:</p>
+      <div class="seg" id="beltSel"><button data-b="A">A</button><button data-b="B">B</button></div>
+      <p>Calibration mode: this board's row shows the force on its probe's nose in grams (also on its
+        screen), to check the calibration with known masses. The other belt stays in tension.</p>
+      <div class="row"><button id="calMode">Show grams</button></div>
+      <p>Force calibration: probe upside down, nose up, unloaded; tare, then rest a known mass on the nose
+        and calibrate. Readings are magnitudes, so the probe can be held either way up; calibrating
+        again replaces the old calibration.</p>
+      <div class="row">
+        <label>grams <input id="calG" type="number" inputmode="decimal" value="200"></label>
+        <button id="calF">Calibrate</button>
+        <button id="calReset">Reset</button>
+      </div>
+      <p>Rig correction: probe clamped on a belt of known tension (1 kg hanging = 9.81 N).</p>
+      <div class="row">
+        <label>N <input id="rigN" type="number" inputmode="decimal" value="9.81"></label>
+        <button id="calT">Apply</button>
+      </div>
+      <p>Fixture geometry: anvil span and plunger deflection.</p>
+      <div class="row">
+        <label>s mm <input id="geoS" type="number" inputmode="decimal" value="80"></label>
+        <label>d mm <input id="geoD" type="number" inputmode="decimal" value="2.5"></label>
+        <button id="geo">Set</button>
+      </div>
+      <p>Belt letter and calibration stay until power-off unless saved. Reset (scale, rig correction
+        and geometry back to defaults; the tare stays) is saved at once.</p>
+      <div class="row">
+        <button id="save" class="primary">Save to board</button>
+        <button id="refresh">Refresh status</button>
+      </div>
+      <pre id="status"></pre>
+    </details>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+"use strict";
+// Protocol: firmware/components/radio/app_service.c (the comment at the top).
+const uuid = (x) => `6e0f4c10-8c3a-4b8e-9d4e-48583200a0${x}`;
+const APP_SVC = uuid("10");
+const LIVE = uuid("11"), COMMAND = uuid("12"), STATUS = uuid("13"), BOARD = uuid("14");
+const PROTO = 1;
+const OP = { tare: 1, hold: 2, target: 3, belt: 4, calForce: 5, calTension: 6, geometry: 7, save: 8, status: 9, calMode: 10, calReset: 11 };
+const FINE_BAND = 0.20;   // firmware/main/config.hpp kFineBand
+const LBF = 4.44822, G = 9.80665;
+const REPLY_TIMEOUT_MS = 6000;   // tare and calibration average ~2 s of samples
+
+const $ = (id) => document.getElementById(id);
+let device = null, liveChr = null, cmdChr = null, statusChr = null, boardAddr = "";
+let seq = 0, pending = new Map(), queue = Promise.resolve();
+let live = null, unit = localStorage.getItem("hx2.unit") || "N", wantConnected = false;
+let customOpen = false;   // the custom min/max row is shown
+let editing = false;      // the min/max fields hold the user's typing, not the active target
+
+// ---- display --------------------------------------------------------------------------
+
+const fmt = (n) => {
+  const v = unit === "lbf" ? n / LBF : n;
+  return (Math.abs(v) < 0.05 ? 0 : v).toFixed(unit === "lbf" ? 2 : 1);
+};
+
+// grams: calibration mode, t is the force on this board's probe nose in grams (no bar).
+function drawBelt(el, online, stable, t, min, max, remote, grams) {
+  const fill = el.querySelector(".fill"), value = el.querySelector(".value");
+  const mid = (min + max) / 2;
+  el.classList.remove("target", "fine");
+  el.classList.toggle("grams", grams);
+  fill.style.left = fill.style.width = "0";
+  value.textContent = !online ? "--" : grams ? (Math.abs(t) < 0.05 ? 0 : t).toFixed(1) : fmt(t);
+  el.querySelector(".unit").textContent = grams ? "g" : unit;
+  el.querySelector(".tag").textContent = !online ? (remote ? "no reading from the other board" : "probe not answering")
+    : (remote ? "other board" : grams ? "this board · nose force, calibration mode" : "this board") +
+      (stable ? "" : " · settling");
+  if (!online || grams || !(mid > 0)) return;
+  // Same three stages as the OLED (firmware/main/ui.hpp).
+  const err = (t - mid) / mid;
+  if (t >= min && t <= max) {
+    el.classList.add("target");
+  } else if (Math.abs(err) <= FINE_BAND) {
+    el.classList.add("fine");
+    const dx = err / FINE_BAND * 50;   // % of the width, from the centre
+    fill.style.left = (dx > 0 ? 50 : 50 + dx) + "%";
+    fill.style.width = Math.abs(dx) + "%";
+  } else {
+    fill.style.width = Math.min(Math.max(t / (2 * mid), 0), 1) * 100 + "%";
+  }
+}
+
+function render() {
+  if (!live) return;
+  const l = live;
+  drawBelt($("beltA"), l.aOnline, l.aStable, l.a, l.min, l.max, l.belt !== "A", l.calMode && l.belt === "A");
+  drawBelt($("beltB"), l.bOnline, l.bStable, l.b, l.min, l.max, l.belt !== "B", l.calMode && l.belt === "B");
+  $("diff").textContent = "A − B: " + (l.aOnline && l.bOnline && !l.calMode ? fmt(l.a - l.b) + " " + unit : "--");
+  $("calMode").classList.toggle("on", l.calMode);
+  $("calMode").textContent = l.calMode ? "Showing grams: back to tension" : "Show grams";
+  $("targetText").textContent = `target ${fmt(l.min)}–${fmt(l.max)} ${unit}`;
+  $("hold").classList.toggle("on", l.hold);
+  $("hold").textContent = l.hold ? "Held" : "Hold";
+  $("tare").disabled = l.busy;
+  $("tare").textContent = l.busy ? "Working…" : "Tare";
+  // Connected: the header names the board ("HX2 B") and gives its address and link state.
+  $("title").textContent = `HX2 ${l.belt}`;
+  $("state").innerHTML = (boardAddr ? `<span class="addr">${boardAddr}</span> · ` : "") +
+    (l.linked ? "both boards linked" : "other board not linked");
+  $("setupBoard").textContent = `board ${l.belt}`;
+  for (const b of $("beltSel").children) b.classList.toggle("sel", b.dataset.b === l.belt);
+  renderTarget();
+}
+
+const presetButtons = () => [...$("presets").querySelectorAll("button[data-min]")];
+const isActive = (b) => live && Math.abs(+b.dataset.min - live.min) < 0.05 && Math.abs(+b.dataset.max - live.max) < 0.05;
+const toUnit = (n) => (unit === "lbf" ? n / LBF : n);
+const fromUnit = (x) => (unit === "lbf" ? x * LBF : x);
+const digits = () => (unit === "lbf" ? 2 : 1);
+
+// The active target is whatever the board reports, wherever it was set (this page, the other
+// board's console, ...). The min/max fields follow it unless the user is typing in them.
+function renderTarget() {
+  if (!live) return;
+  $("activeTarget").textContent = `active: ${fmt(live.min)}–${fmt(live.max)} ${unit}`;
+  const preset = presetButtons().find(isActive);
+  for (const b of presetButtons()) b.classList.toggle("sel", b === preset);
+  $("custom").classList.toggle("sel", !preset || customOpen);
+  $("customRow").classList.toggle("hidden", !(customOpen || !preset));
+  if (!editing) {
+    $("tmin").value = toUnit(live.min).toFixed(digits());
+    $("tmax").value = toUnit(live.max).toFixed(digits());
+  }
+  $("tset").disabled = !editing;
+  $("tset").classList.toggle("primary", editing);
+}
+
+function parseLive(dv) {
+  if (dv.byteLength < 20 || dv.getUint8(0) !== PROTO) return null;
+  const f = dv.getUint8(1);
+  return {
+    aOnline: !!(f & 1), bOnline: !!(f & 2), aStable: !!(f & 4), bStable: !!(f & 8),
+    hold: !!(f & 16), busy: !!(f & 32), linked: !!(f & 64), calMode: !!(f & 128),
+    belt: String.fromCharCode(dv.getUint8(2)),
+    a: dv.getFloat32(4, true), b: dv.getFloat32(8, true),
+    min: dv.getFloat32(12, true), max: dv.getFloat32(16, true),
+  };
+}
+
+function onLive(dv) {
+  const first = !live;
+  live = parseLive(dv);
+  if (!live) return toast("Board firmware speaks another protocol version", true);
+  render();
+}
+
+let toastTimer;
+function toast(text, err = false) {
+  const t = $("toast");
+  t.textContent = text;
+  t.className = "show" + (err ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.className = ""), 2500);
+}
+
+// ---- commands -------------------------------------------------------------------------
+
+// One at a time: write, then wait for the board's answer (a notification with the same seq).
+function command(op, { belt = "*", value = 0, value2 = 0 } = {}) {
+  const run = async () => {
+    if (!cmdChr) throw new Error("not connected");
+    seq = (seq + 1) & 0xff;
+    const s = seq, buf = new DataView(new ArrayBuffer(12));
+    buf.setUint8(0, s); buf.setUint8(1, op); buf.setUint8(2, belt.charCodeAt(0)); buf.setUint8(3, 0);
+    buf.setFloat32(4, value, true); buf.setFloat32(8, value2, true);
+    const answer = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { pending.delete(s); reject(new Error("no answer from the board")); }, REPLY_TIMEOUT_MS);
+      pending.set(s, (ok) => { clearTimeout(timer); resolve(ok); });
+    });
+    try {
+      await cmdChr.writeValueWithResponse(buf);
+    } catch (e) {
+      pending.delete(s);
+      throw new Error("board refused the command");
+    }
+    if (!(await answer)) throw new Error("failed");
+  };
+  const p = queue.then(run, run);
+  queue = p.catch(() => {});
+  return p;
+}
+
+const onLiveEvent = (e) => onLive(e.target.value);
+const onReplyEvent = (e) => onReply(e.target.value);
+
+function onReply(dv) {
+  const done = pending.get(dv.getUint8(0));
+  if (done) { pending.delete(dv.getUint8(0)); done(dv.getUint8(1) === 1); }
+}
+
+async function refreshStatus() {
+  await command(OP.status);
+  if (!statusChr) throw new Error("not connected");
+  $("status").textContent = new TextDecoder().decode(await statusChr.readValue());
+}
+
+// Run a command from a button; report the outcome.
+async function act(label, op, args, { status = false } = {}) {
+  try {
+    await command(op, args);
+    toast(label + ": ok");
+    if (status) await refreshStatus();
+  } catch (e) {
+    toast(label + ": " + e.message, true);
+  }
+}
+
+// ---- connection -----------------------------------------------------------------------
+
+async function connect() {
+  if (!navigator.bluetooth) return;
+  try {
+    // The board's advert carries its name and the HX2 tag (manufacturer data 0xFFFF "HX2");
+    // the service UUID is only in the scan response, which some scanners (Windows) never get.
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: "HX2" }, { manufacturerData: [{ companyIdentifier: 0xffff, dataPrefix: new Uint8Array([0x48, 0x58, 0x32]) }] }],
+      optionalServices: [APP_SVC],
+    });
+  } catch (e) {
+    return;   // chooser closed
+  }
+  device.addEventListener("gattserverdisconnected", onDisconnected);   // once per device object
+  wantConnected = true;
+  await open();
+}
+
+async function open() {
+  $("state").textContent = "connecting…";
+  try {
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(APP_SVC);
+    [liveChr, cmdChr, statusChr] = await Promise.all([LIVE, COMMAND, STATUS].map((u) => svc.getCharacteristic(u)));
+    boardAddr = "";
+    try {   // older firmware has no board characteristic
+      const board = await svc.getCharacteristic(BOARD);
+      boardAddr = new TextDecoder().decode(await board.readValue()).toUpperCase();
+    } catch (e) {}
+    // Named handlers: adding the same one again on a reconnect is a no-op.
+    cmdChr.addEventListener("characteristicvaluechanged", onReplyEvent);
+    liveChr.addEventListener("characteristicvaluechanged", onLiveEvent);
+    await cmdChr.startNotifications();
+    await liveChr.startNotifications();
+    onLive(await liveChr.readValue());
+    $("intro").classList.add("hidden");
+    $("ui").classList.remove("hidden");
+    $("connect").textContent = "Disconnect";
+    refreshStatus().catch(() => {});
+  } catch (e) {
+    $("state").textContent = "connection failed";
+    toast(e.message, true);
+    if (device.gatt.connected) device.gatt.disconnect();
+  }
+}
+
+function onDisconnected() {
+  liveChr = cmdChr = statusChr = null;
+  for (const done of pending.values()) done(false);
+  pending.clear();
+  $("connect").textContent = "Connect";
+  $("title").textContent = "HX2";
+  if (!wantConnected) { $("state").textContent = "not connected"; return; }
+  $("state").textContent = "connection lost, reconnecting…";
+  setTimeout(() => wantConnected && open(), 1000);
+}
+
+// ---- wiring ---------------------------------------------------------------------------
+
+$("connect").onclick = () => {
+  if (device && device.gatt.connected) {
+    wantConnected = false;
+    device.gatt.disconnect();
+  } else {
+    connect();   // the chooser: the same board again, or the other one
+  }
+};
+$("tare").onclick = () => act("Tare", OP.tare, { belt: "*" });
+$("hold").onclick = () => act(live && live.hold ? "Live" : "Hold", OP.hold, { value: live && live.hold ? 0 : 1 });
+for (const b of presetButtons()) {
+  b.onclick = () => {
+    customOpen = false;
+    editing = false;
+    act("Target " + b.firstChild.textContent, OP.target, { value: +b.dataset.min, value2: +b.dataset.max });
+    renderTarget();
+  };
+}
+$("custom").onclick = () => {
+  customOpen = true;
+  renderTarget();
+  $("tmin").focus();
+};
+for (const id of ["tmin", "tmax"]) {
+  $(id).oninput = () => { editing = true; renderTarget(); };
+  $(id).onkeydown = (e) => { if (e.key === "Enter") $("tset").click(); };
+}
+$("tset").onclick = async () => {
+  const min = fromUnit(parseFloat($("tmin").value)), max = fromUnit(parseFloat($("tmax").value));
+  if (!(min > 0 && max >= min)) return toast("Target: min must be > 0 and max ≥ min", true);
+  await act("Target", OP.target, { value: min, value2: max });
+  editing = false;   // show what the board now reports
+  renderTarget();
+};
+for (const b of $("units").children) {
+  b.onclick = () => {
+    if (editing) {   // keep what was typed, in the new unit
+      const min = fromUnit(parseFloat($("tmin").value)), max = fromUnit(parseFloat($("tmax").value));
+      unit = b.dataset.u;
+      if (min > 0) $("tmin").value = toUnit(min).toFixed(digits());
+      if (max > 0) $("tmax").value = toUnit(max).toFixed(digits());
+    }
+    unit = b.dataset.u;
+    localStorage.setItem("hx2.unit", unit);
+    for (const x of $("units").children) x.classList.toggle("sel", x.dataset.u === unit);
+    render();
+  };
+  b.classList.toggle("sel", b.dataset.u === unit);
+}
+for (const b of $("beltSel").children) {
+  b.onclick = () => act("Belt " + b.dataset.b, OP.belt, { belt: b.dataset.b }, { status: true });
+}
+$("calF").onclick = () => {
+  const g = parseFloat($("calG").value);
+  if (!(g > 0)) return toast("Calibrate: grams must be > 0", true);
+  act("Calibrate", OP.calForce, { value: g / 1000 * G }, { status: true });
+};
+$("calT").onclick = () => {
+  const n = parseFloat($("rigN").value);
+  if (!(n > 0)) return toast("Rig: tension must be > 0", true);
+  act("Rig", OP.calTension, { value: n }, { status: true });
+};
+$("geo").onclick = () => {
+  const s = parseFloat($("geoS").value), d = parseFloat($("geoD").value);
+  if (!(s > 0 && d > 0)) return toast("Geometry: s and d must be > 0", true);
+  act("Geometry", OP.geometry, { value: s, value2: d }, { status: true });
+};
+$("calMode").onclick = () =>
+  act(live && live.calMode ? "Tension" : "Calibration mode", OP.calMode, { value: live && live.calMode ? 0 : 1 });
+$("calReset").onclick = () => {
+  if (!confirm("Reset this board's calibration (scale, rig correction, geometry) to defaults and save that? The tare stays.")) return;
+  act("Calibration reset", OP.calReset, {}, { status: true });
+};
+$("save").onclick = () => act("Save", OP.save, {}, { status: true });
+$("refresh").onclick = () => refreshStatus().catch((e) => toast(e.message, true));
+
+if (!navigator.bluetooth) {
+  $("nobt").classList.remove("hidden");
+  $("connect").disabled = true;
+}
+</script>
+</body>
+</html>

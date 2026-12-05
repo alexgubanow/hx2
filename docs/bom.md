@@ -10,8 +10,8 @@ Verify locally.
 | 1 | ESP32-S3 dev board | own stock | — | use the native **USB** port for flashing and the serial console |
 | 2 (+1 spare) | HX711 module, ~20×16 mm, pins VCC/GND/DT/SCK | [rcl.lt ABA04](https://rcl.lt/products/aba04-svorio-jutiklio-modulis-hx711) | 2.20 € ea (1.96 € @4+) | **module only, no load cell** |
 | 2 | Load cell, **salvaged from digital spoon scales** | own stock | — | capacity and output unknown, see checks below |
-| 1 | 0.96" 128×64 OLED | own stock | — | almost certainly SSD1306. Must be the **4-pin I²C** version |
-| 1 | tactile button, breadboard, jumpers, 2×20 headers | own stock | — | |
+| 1 | 0.91" 128×32 OLED, SSD1306, 4-pin I²C | own stock | — | |
+| 1 | breadboard, jumpers, 2×20 headers | own stock | — | |
 
 **HX711 placement:** one HX711 board **inside each probe head**, right at the
 load cell. Only digital lines (VCC, GND, DT, SCK) run down the cable, so the
@@ -22,10 +22,10 @@ load cell. Only digital lines (VCC, GND, DT, SCK) run down the cable, so the
   bridge can be completed with two matched resistors (e.g. 1 kΩ 0.1 %), but drift gets worse.
 - **Bridge resistance:** measure E+ to E− and A+ to A−, typically ~1 kΩ. This also identifies the wires.
 - **Capacity:** spoon scales are usually 300–500 g. At the design point (s = 80, d = 2.5) the cell
-  sees 0.125 × the belt tension: **340–396 g for 6 mm GT2** (6–7 lbf, 26.7–31.1 N) and
-  **509–566 g for 9 mm GT2** (9–10 lbf, 40.0–44.5 N). So a 300 g cell is too small for either, and a
-  500 g cell only suits 6 mm belts, with a **mechanical overload stop** on the beam. The 1 kg bar
-  cell (item 2) runs at up to 57 %. Read the label on the cell or the scale's max rating.
+  sees 0.125 × the belt tension: **97–117 g for 6 mm GT2** (7.6–9.2 N) and **145–174 g for 9 mm GT2**
+  (11.4–13.7 N) at the Voron targets, and ~200 g for a 15–16 N belt. A 300–500 g cell covers that with
+  margin; add a **mechanical overload stop** on the beam for clumsy hands. The 1 kg bar cell (item 2)
+  works too, at under 20 % of its range. Read the label on the cell or the scale's max rating.
 - **Mounting:** sketch the hole positions and threads. The probe head gets designed around them.
 
 **Check on each HX711 when it arrives:**
@@ -39,13 +39,13 @@ load cell. Only digital lines (VCC, GND, DT, SCK) run down the cable, so the
 | 1 | 2 | MCU | ESP32-S3 dev board (DevKitC-1, S3-Zero or S3 Super Mini), one per probe | $3–6 ea | see [mcu.md](mcu.md) |
 | 2 | 2 | Load cell | 1 kg aluminium bar cell, ~80×12.7×12.7 mm, 4-wire | $1–3 ea | often sold as a kit with an HX711 |
 | 3 | 2 | ADC | HX711 module (green or purple) | $0.5–1.5 ea | check the RATE pin is at 10 SPS |
-| 4 | 2 | Display | OLED, **white or green**: 0.91" SSD1306 128×32 I²C, 0.96" SSD1306 128×64 I²C or 1.3" SH1106 128×64 SPI | $2–4 | one per board; pick the matching firmware env |
-| 5 | 2 | Button | 6×6 tactile switch | <$0.2 | TARE (short) / HOLD (long), on GPIO2 |
+| 4 | 2 | Display | OLED, **white or green**: 0.91" SSD1306 128×32 I²C | $1–3 | one per board; the only display the firmware supports |
 | 6 | 2 | Probe connector | GX12 4-pin aviation pair **or** JST-XH 4-pin | $0.5–1.5 | makes probes replaceable |
 | 7 | — | Wire | 4-core shielded or twisted cable, 0.5–1 m per probe | $1 | shield to GND at the HX711 end |
 | 8 | — | Misc | perfboard, headers, heat-shrink | $1 | |
 
-**Electronics total: about $15–28** (two boards, each with its own display and button).
+**Electronics total: about $15–28** (two boards, each with its own display). No buttons: tare, hold and
+setup are on the phone page ([app/](../app/)).
 
 ### Later (v1 handheld; goes on the custom PCB)
 

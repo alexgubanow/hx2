@@ -1,5 +1,5 @@
 #pragma once
-// Monochrome OLED on u8g2, over the ESP-IDF I2C or SPI master driver.
+// 0.91" SSD1306 128x32 OLED on u8g2, over the ESP-IDF I2C master driver.
 //
 // Draw into the frame buffer with u8g2 calls (via u8g2()), then flush(). flush() only
 // sends the frame when it differs from the last one sent, so an unchanged screen costs
@@ -12,21 +12,9 @@
 
 namespace display {
 
-enum class Model {
-    Ssd1306_128x32_I2c,   // 0.91"
-    Ssd1306_128x64_I2c,   // 0.96"
-    Sh1106_128x64_Spi,    // 1.3", 4-wire SPI, CS tied to GND
-};
-
 struct Config {
-    Model model;
-    struct {
-        gpio_num_t sda, scl;
-        uint8_t address;    // 7-bit, usually 0x3C
-    } i2c;
-    struct {
-        gpio_num_t mosi, sck, dc, rst;
-    } spi;
+    gpio_num_t sda, scl;
+    uint8_t    address;   // 7-bit, usually 0x3C
 };
 
 class Display {
@@ -38,7 +26,7 @@ public:
 
 private:
     u8g2_t  u8g2_{};
-    uint8_t last_[1024] = {};   // last frame sent (128x64 / 8)
+    uint8_t last_[512] = {};   // last frame sent (128x32 / 8)
     bool    sent_ = false;
 };
 

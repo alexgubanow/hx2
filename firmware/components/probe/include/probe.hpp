@@ -9,7 +9,7 @@ namespace probe {
 
 struct Calibration {
     int32_t offset;        // raw counts at zero load (tare)
-    float   counts_per_n;  // raw counts per newton of nose force (sign follows the cell wiring)
+    float   counts_per_n;  // raw counts per newton of nose force (sign follows the cell wiring; readings are unsigned)
     float   span_mm;       // fixture anvil spacing s
     float   defl_mm;       // fixture hard-stop deflection d
     float   k;             // end-to-end correction from the tension rig (1.0 = none)
@@ -40,8 +40,8 @@ public:
     bool    stable(uint32_t now_ms) const;
     int32_t last_raw() const { return last_raw_; }
     int32_t raw_mean() const;
-    float   force_n() const;     // filtered nose force
-    float   tension_n() const;   // filtered belt tension
+    float   force_n() const;     // filtered nose force, magnitude (>= 0)
+    float   tension_n() const;   // filtered belt tension, magnitude (>= 0)
     float   spread_n() const;    // tension max-min over the window
 
     Calibration cal = default_calibration();
@@ -76,5 +76,6 @@ private:
 bool calibrate_force(Calibration& c, int32_t loaded_mean, float known_force_n);   // known mass on the nose
 bool calibrate_tension(Calibration& c, float measured_tension_n, float known_tension_n);  // rig, measured with k = 1
 bool set_geometry(Calibration& c, float span_mm, float defl_mm);
+void reset_calibration(Calibration& c);   // defaults for everything but the tare offset
 
 }  // namespace probe

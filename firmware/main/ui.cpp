@@ -18,11 +18,6 @@ display::Display oled;
 
 u8g2_t* g() { return oled.u8g2(); }
 
-// Monospace, so the digits don't shift as the value changes.
-const uint8_t* font_for_height(int screen_h) {
-    return screen_h >= 64 ? u8g2_font_profont29_mr : u8g2_font_profont17_mr;
-}
-
 void bar(const Reading& r, float min_n, float max_n, int top, int height) {
     const float target_n = 0.5f * (min_n + max_n);
     if (!r.online || !(target_n > 0.0f)) return;
@@ -55,8 +50,10 @@ void notch(int top, int height) {
 
 void row(char letter, const Reading& r, float min_n, float max_n, int top, int height) {
     const int width = u8g2_GetDisplayWidth(g());
-    bar(r, min_n, max_n, top, height);
-    notch(top, height);
+    if (!r.grams) {
+        bar(r, min_n, max_n, top, height);
+        notch(top, height);
+    }
 
     // XOR: the text shows dark over the bar and light over the empty part.
     u8g2_SetDrawColor(g(), 2);
@@ -66,8 +63,11 @@ void row(char letter, const Reading& r, float min_n, float max_n, int top, int h
     u8g2_DrawStr(g(), kMargin, baseline, name);
 
     char value[12];
-    if (r.online) {
-        const float t = std::fabs(r.tension_n) < 0.05f ? 0.0f : r.tension_n;   // no "-0.0"
+    if (r.online && r.grams) {
+        const float g = std::fabs(r.force_g) < 0.05f ? 0.0f : r.force_g;   // no "-0.0"
+        std::snprintf(value, sizeof value, "%.1fg", g);
+    } else if (r.online) {
+        const float t = std::fabs(r.tension_n) < 0.05f ? 0.0f : r.tension_n;
         std::snprintf(value, sizeof value, "%.1f", t);
     } else {
         std::snprintf(value, sizeof value, "--");
@@ -81,7 +81,7 @@ void row(char letter, const Reading& r, float min_n, float max_n, int top, int h
 esp_err_t init(const display::Config& cfg) {
     const esp_err_t err = oled.init(cfg);
     if (err != ESP_OK) return err;
-    u8g2_SetFont(g(), font_for_height(u8g2_GetDisplayHeight(g())));
+    u8g2_SetFont(g(), u8g2_font_profont17_mr);   // monospace: the digits don't shift as the value changes
     u8g2_SetFontMode(g(), 1);   // transparent, needed for XOR text
     return ESP_OK;
 }

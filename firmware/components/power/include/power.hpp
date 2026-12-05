@@ -3,7 +3,7 @@
 //
 // With tickless idle (sdkconfig.defaults), the chip light-sleeps whenever every task is
 // blocked and no driver holds a power-management lock. Wake sources: GPIO (HX711 data
-// ready, button), timers, and the BLE controller's own events (modem sleep).
+// ready), timers, and the BLE controller's own events (modem sleep).
 // While the USB console is connected the chip stays awake (USJ_NO_AUTO_LS_ON_CONNECTION),
 // because USB-Serial-JTAG stops working in light sleep.
 

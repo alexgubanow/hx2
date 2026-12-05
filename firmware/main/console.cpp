@@ -18,9 +18,15 @@ namespace {
 const char* TAG = "console";
 constexpr TickType_t kReplyTimeout = pdMS_TO_TICKS(5000);   // captures take ~2 s
 
+// The app's answer: wakes the console task, which waits for it in run().
+void reply(uintptr_t token, bool ok) {
+    xTaskNotify(reinterpret_cast<TaskHandle_t>(token), ok ? 1 : 2, eSetValueWithOverwrite);
+}
+
 // Post a command to the app and wait for its answer. quiet: print nothing on success.
 int run(Command c, bool quiet = false) {
-    c.reply_to = xTaskGetCurrentTaskHandle();
+    c.reply = reply;
+    c.token = reinterpret_cast<uintptr_t>(xTaskGetCurrentTaskHandle());
     xTaskNotifyStateClear(nullptr);
     Event e{.type = Event::Type::Command, .command = c};
     uint32_t result = 0;
@@ -49,7 +55,7 @@ bool float_arg(const char* s, float& out) {
 }
 
 Command cmd(CommandId id) {
-    return Command{.id = id, .belt = 0, .value = 0, .value2 = 0, .reply_to = nullptr};
+    return Command{.id = id, .belt = 0, .value = 0, .value2 = 0, .reply = nullptr, .token = 0};
 }
 
 int cmd_chan(int argc, char** argv) {
@@ -65,10 +71,12 @@ int cmd_tare(int argc, char** argv) {
     return run(c);
 }
 
+// cal <grams> | cal reset
 int cmd_cal(int argc, char** argv) {
+    if (argc == 2 && std::strcmp(argv[1], "reset") == 0) return run(cmd(CommandId::CalReset));
     Command c = cmd(CommandId::CalForce);
     float grams;
-    if (argc != 2 || !float_arg(argv[1], grams) || grams <= 0) return usage("cal <grams>");
+    if (argc != 2 || !float_arg(argv[1], grams) || grams <= 0) return usage("cal <grams> | cal reset");
     c.value = grams / 1000.0f * config::kGravity;
     return run(c);
 }
@@ -112,6 +120,34 @@ int cmd_target(int argc, char** argv) {
     return run(c);
 }
 
+// hold | hold on | hold off
+int cmd_hold(int argc, char** argv) {
+    Command c = cmd(CommandId::Hold);
+    c.value = -1.0f;
+    if (argc == 2 && std::strcmp(argv[1], "on") == 0) {
+        c.value = 1.0f;
+    } else if (argc == 2 && std::strcmp(argv[1], "off") == 0) {
+        c.value = 0.0f;
+    } else if (argc != 1) {
+        return usage("hold [on|off]");
+    }
+    return run(c);
+}
+
+// calmode | calmode on | calmode off
+int cmd_calmode(int argc, char** argv) {
+    Command c = cmd(CommandId::CalMode);
+    c.value = -1.0f;
+    if (argc == 2 && std::strcmp(argv[1], "on") == 0) {
+        c.value = 1.0f;
+    } else if (argc == 2 && std::strcmp(argv[1], "off") == 0) {
+        c.value = 0.0f;
+    } else if (argc != 1) {
+        return usage("calmode [on|off]");
+    }
+    return run(c);
+}
+
 int cmd_show(int, char**)   { return run(cmd(CommandId::Show), true); }
 int cmd_save(int, char**)   { return run(cmd(CommandId::Save)); }
 int cmd_load(int, char**)   { return run(cmd(CommandId::Load)); }
@@ -134,10 +170,12 @@ struct Entry {
 constexpr Entry kCommands[] = {
     {"chan", "<a|b>", "Which belt this board's probe measures (then 'save')", cmd_chan},
     {"tare", "[a|b]", "Zero both belts, or one, here and on the peer (probes unloaded)", cmd_tare},
-    {"cal", "<grams>", "Known mass resting on this probe's nose -> counts/N", cmd_cal},
+    {"cal", "<grams>|reset", "Known mass resting on this probe's nose -> counts/N; reset: back to defaults, saved", cmd_cal},
     {"rig", "<newtons>", "This probe on a belt of known tension -> correction k", cmd_rig},
     {"fix", "<span_mm> <deflection_mm>", "Set this probe's fixture geometry", cmd_fix},
     {"target", "6mm|9mm|<N>|<min> <max>", "Target tension range; sets and saves both boards", cmd_target},
+    {"hold", "[on|off]", "Freeze the display (toggle without an argument)", cmd_hold},
+    {"calmode", "[on|off]", "This probe's row shows nose force in grams (toggle without an argument)", cmd_calmode},
     {"show", nullptr, "Calibration, live values, link and chip state", cmd_show},
     {"save", nullptr, "Store belt and calibration in flash", cmd_save},
     {"load", nullptr, "Reload belt and calibration from flash", cmd_load},

@@ -9,27 +9,14 @@ Two identical boards, one probe each. Both use the same pins:
 
 ```
 HX711    DOUT  → GPIO4      SCK → GPIO5
-Button   TARE  → GPIO2 ─┤├─ GND            (internal pull-up)
 Power    3V3 → HX711 VCC/VDD, OLED VCC;   GND common
 ```
 
-OLED, one of:
+OLED: 0.91" SSD1306 128×32, I²C (4 pins), address 0x3C:
 
 ```
-0.91" / 0.96" I²C (4 pins)       1.3" SPI (7 pins: GND VCC SCL SDA RES DC CS)
-  SDA → GPIO8                      SCL (clock)  → GPIO11
-  SCL → GPIO9                      SDA (data)   → GPIO10
-                                   CS           → GND (tied low, no wire to the board)
-                                   DC           → GPIO12
-                                   RES          → GPIO13
+SDA → GPIO8      SCL → GPIO9      VCC → 3V3      GND → GND
 ```
-
-Build the matching env (`oled091_i2c`, `oled096_i2c` or `oled13_spi`, see
-[firmware/README.md](../firmware/README.md)). On the SPI module, "SCL/SDA" are just the clock and data
-labels: it is not I²C. CS is active-low: tie it to **GND**, never to 3.3 V (high deselects the
-panel and it ignores everything). That's fine because the OLED is the only device on this bus;
-the firmware then frames bytes by clock count alone, so keep the SPI wires short. Some 1.3" modules ship in I²C mode (a jumper or resistor on the back);
-check that yours is set to 4-wire SPI.
 
 Whether a board's probe is belt **A** or **B** is a setting, not wiring: `chan a` or `chan b` in
 the serial console, then `save` (see [firmware/README.md](../firmware/README.md#two-boards-ble-link)).
@@ -66,7 +53,7 @@ cell S  (signal) ────────────── HX711 A+
 - **Check with a meter first:** E+ to E− should be about twice one gauge (e.g. ~2 kΩ), and
   E+ to S about the same as S to E− (~1 kΩ each).
 - **What you lose:** about half the signal of a full bridge, and more zero drift with temperature.
-  Calibrate with `cal`, and tare before each measurement (button).
+  Calibrate with `cal`, and tare before each measurement (phone page or `tare`).
 
 ## Notes
 

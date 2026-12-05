@@ -15,8 +15,8 @@
 | **No RF or flash design** | The module has the flash, crystal, RF matching and antenna, all pre-certified. The PCB only adds power, USB and connectors |
 | **USB** | Native USB (GPIO19/20) for flashing and the serial console. No USB-UART chip and no auto-reset circuit needed |
 | **Headroom** | 2× 240 MHz cores (run at 80 MHz to save power), 512 KB SRAM, ~36 usable GPIO (needs about 10) |
-| **Battery** | Deep sleep with button wake gives a soft power switch. See [power.md](power.md) |
-| **Later** | BLE or Wi-Fi readout and logging come for free (roadmap item) |
+| **Battery** | Light sleep between samples, BLE at the lowest TX power. See [power.md](power.md) |
+| **BLE** | Board-to-board link and the phone page, no extra parts |
 
 ### Which module
 
@@ -50,9 +50,7 @@ per build). All exist on the DevKitC-1, S3-Zero, S3 Super Mini and the modules.
 | Function | GPIO |
 |---|---|
 | HX711 DOUT / SCK (one probe per board) | 4 / 5 |
-| Button (tare / hold, wake from sleep) | 2 |
-| OLED I²C SDA / SCL | 8 / 9 |
-| OLED SPI SCK / MOSI / DC / RES (CS tied to GND) | 11 / 10 / 12 / 13 |
+| OLED (0.91" SSD1306, I²C) SDA / SCL | 8 / 9 |
 | Battery voltage (planned) | 1 (ADC1) |
 
 Avoid the strapping pins (0, 3, 45, 46), USB (19, 20), flash/PSRAM (26..37) and UART0 (43, 44).

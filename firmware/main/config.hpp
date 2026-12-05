@@ -25,23 +25,21 @@ constexpr uint32_t kPeerTimeoutMs    = 500;    // peer reading older than this =
 constexpr float kFineBand = 0.20f;   // within +-20 % of the middle: zoomed bar around the notch
 
 // Target ranges for `target <name>`. `target <N>` alone means N +-kSingleTargetBand.
-// Between Gates' minimum and general static tension for 2 mm GT belts: docs/measurement.md,
-// "Target tension".
+// The Voron rule, 110 Hz plucked over a 150 mm span, as a tension band for 105..115 Hz:
+// T = 4 L^2 f^2 mu, with mu = 7.7 g/m (6 mm GT2) and 11.5 g/m (9 mm GT2). docs/measurement.md,
+// "Target tension". The page (app/index.html) has the same numbers.
 constexpr float kLbf = 4.44822f;   // N per lbf
 struct TargetPreset {
     const char* name;
     float min_n, max_n;
 };
 constexpr TargetPreset kTargetPresets[] = {
-    {"6mm", 6.0f * kLbf, 7.0f * kLbf},    // GT2 6 mm: 6..7 lbf = 26.7..31.1 N
-    {"9mm", 9.0f * kLbf, 10.0f * kLbf},   // GT2 9 mm: 9..10 lbf = 40.0..44.5 N
+    {"6mm", 7.6f, 9.2f},     // GT2 6 mm: 105..115 Hz over 150 mm (110 Hz = 8.4 N)
+    {"9mm", 11.4f, 13.7f},   // GT2 9 mm: 105..115 Hz over 150 mm (110 Hz = 12.5 N)
 };
 constexpr float kSingleTargetBand = 0.03f;
 constexpr uint32_t kDrawIntervalMs = 100;
 constexpr uint32_t kIdleTickMs     = 250;   // app wakes at least this often (peer timeouts)
-constexpr uint32_t kButtonPollMs   = 20;    // while the button is held
-constexpr uint32_t kDebounceMs     = 30;
-constexpr uint32_t kLongPressMs    = 1000;
 
 // Power
 constexpr int kCpuMaxMhz = 80;   // lowest clock BLE runs at; plenty for 10 SPS

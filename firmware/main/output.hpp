@@ -13,7 +13,8 @@ namespace hx2::output {
 
 void init();   // call first in app_main: also redirects ESP_LOG
 
-[[gnu::format(printf, 1, 2)]] void printf(const char* fmt, ...);
+[[gnu::format(printf, 1, 2)]] void printf(const char* fmt, ...);   // up to 255 bytes
+void text(const char* s);                                           // any length
 
 uint32_t dropped_bytes();
 

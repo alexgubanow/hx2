@@ -2,7 +2,6 @@ idf_component_register(
     SRCS
         "app_main.cpp"
         "app.cpp"
-        "button.cpp"
         "console.cpp"
         "events.cpp"
         "output.cpp"
@@ -12,9 +11,9 @@ idf_component_register(
     REQUIRES
         display
         hx711
-        peerlink
         power
         probe
+        radio
         settings
     PRIV_REQUIRES
         console

@@ -111,8 +111,9 @@ all unspecified, and replacements won't be identical.
 
 ## 9. Things this design assumes and you should confirm
 
-- [ ] Target tensions are 6–7 lbf (26.7–31.1 N) for 6 mm GT2 and 9–10 lbf (40.0–44.5 N) for 9 mm GT2,
-      so a 1 kg cell at s=80/d=2.5 (≤ 566 g at 44.5 N) suits both
+- [x] Target tensions follow the Voron rule (110 Hz over 150 mm): 7.6–9.2 N for 6 mm GT2 and
+      11.4–13.7 N for 9 mm GT2, so the cell sees under ~200 g at s=80/d=2.5. A Trident AWD tuned by pluck
+      read 15–16 N
 - [ ] Users accept a clip-on probe (vs a contactless pluck)
 - [ ] Stock Trident A/B belts are 9 mm. Confirm on the Siboor AWD kit
 - [ ] What span the 120 Hz figure was measured on

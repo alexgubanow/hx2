@@ -1,7 +1,7 @@
 #pragma once
 // The application task: owns this board's probe, its settings and everything on screen.
 // Driven only by events (events.hpp); blocks on the queue between them, so the chip can
-// light-sleep whenever no sample, button press, radio packet or command is pending.
+// light-sleep whenever no sample, radio packet or command is pending.
 
 #include "esp_err.h"
 #include "settings.hpp"

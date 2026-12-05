@@ -2,6 +2,7 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 
 #include "config.hpp"
 #include "esp_log.h"
@@ -19,12 +20,16 @@ constexpr size_t kLineMax = 256;
 RingbufHandle_t ring;
 volatile uint32_t dropped;
 
+void send(const char* data, size_t n) {
+    if (xRingbufferSend(ring, data, n, 0) != pdTRUE) dropped += n;
+}
+
 int write(const char* fmt, va_list args) {
     char line[kLineMax];
     int n = std::vsnprintf(line, sizeof line, fmt, args);
     if (n <= 0) return n;
     if (n >= static_cast<int>(sizeof line)) n = sizeof line - 1;   // truncated
-    if (xRingbufferSend(ring, line, n, 0) != pdTRUE) dropped += n;
+    send(line, n);
     return n;
 }
 
@@ -57,6 +62,11 @@ void printf(const char* fmt, ...) {
     va_start(args, fmt);
     write(fmt, args);
     va_end(args);
+}
+
+void text(const char* s) {
+    const size_t n = std::strlen(s);
+    if (n) send(s, n);
 }
 
 uint32_t dropped_bytes() { return dropped; }

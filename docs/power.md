@@ -43,8 +43,8 @@ BAT+ ── 1 M ──┬── 1 M ── GND        (battery sense, after the 
 - **Power path:** without USB the MOSFET's gate is pulled low and the battery feeds VSYS. With USB in,
   the gate goes to 5 V, the MOSFET turns off and the battery isn't loaded or back-fed. The MOSFET is
   oriented so its body diode also blocks a reversed battery.
-- **Power switch:** a slide switch in the battery line for v1. Later the firmware can use deep sleep and
-  wake on the button (GPIO2 is an RTC pin), which makes the switch optional.
+- **Power switch:** a slide switch in the battery line. The boards have no button (tare and hold are
+  on the phone page), so nothing could wake them from deep sleep: the switch stays.
 - **Battery sense:** 1 M / 1 M halves 4.8 V to 2.4 V, inside the ADC range. The 100 nF gives the ADC a low-impedance
   source. Draw: about 2.4 µA at 4.8 V.
 - **Probes:** each probe connector gets a ferrite bead and 10 µF + 100 nF, so switching ripple stays out of the
@@ -59,6 +59,7 @@ BAT+ ── 1 M ──┬── 1 M ── GND        (battery sense, after the 
 | Load cell bridge (1 kΩ spoon-scale cell) | ~3.3 mA (a 350 Ω cell draws ~9.4 mA) |
 | OLED, mostly black screen | ~5–20 mA |
 | BLE link to the other board (100 ms connection interval, modem sleep between events) | ~1 mA (to measure) |
+| Advertising for the phone while linked (every 417.5 ms) | ~0.2 mA (to measure) |
 | **Total** | **~10–30 mA → ~0.035–0.1 W** |
 
 The CPU figure is the uncertain one. Awake at 80 MHz the S3 draws ~20–30 mA; the firmware is
@@ -78,8 +79,8 @@ Measure the real current on the PoC before choosing.
 
 ## What the firmware does for battery life
 
-- **Light sleep between events.** Every task blocks until something happens (HX711 data ready, the
-  button, a BLE event, a timer), and ESP-IDF power management (`CONFIG_PM_ENABLE`, tickless idle)
+- **Light sleep between events.** Every task blocks until something happens (HX711 data ready, a
+  BLE event, a timer), and ESP-IDF power management (`CONFIG_PM_ENABLE`, tickless idle)
   puts the chip in light sleep whenever all of them are blocked. Awake, the CPU runs at 80 MHz, the
   lowest clock BLE supports, and drops to 40 MHz when idle.
 - **No wasted screen traffic.** A frame goes to the OLED only when it differs from the last one.
@@ -89,9 +90,10 @@ Measure the real current on the PoC before choosing.
   holds the chip awake.
 
 **Two-board link:** BLE, not Wi-Fi/ESP-NOW. ESP-NOW needs the Wi-Fi receiver on all the time
-(~80–100 mA, a third of the battery life). BLE settings (`components/peerlink`, `sdkconfig.defaults`):
+(~80–100 mA, a third of the battery life). BLE settings (`components/radio`, `sdkconfig.defaults`):
 
-- **TX power −24 dBm,** the lowest. The boards pair at under a metre.
+- **TX power −24 dBm,** the lowest. The boards pair at under a metre, and the phone is in the
+  hand.
 - **Connected:** one connection event every 100 ms, matching the HX711's 10 samples per second.
   Between events the controller modem-sleeps (`CONFIG_BT_CTRL_MODEM_SLEEP`). Its sleep clock is
   the main crystal, kept powered in light sleep so the link keeps its timing; a 32 kHz crystal on
@@ -101,6 +103,12 @@ Measure the real current on the PoC before choosing.
   away: advertise every 300 ms, scan 320 ms of every 10 s (3.2 % duty, link within ~10 s). Every
   scan window is longer than either advertising interval, so a window can't fall between the peer's
   adverts, whichever phase each board is in.
+- **Linked:** no scanning. Each board advertises every 417.5 ms so the phone page can find it, also
+  while a phone is connected (a new phone connection replaces the old one, so a reloaded page can
+  always reconnect). The interval is deliberately not a multiple of the 100 ms connection interval:
+  at 1000 ms every advert fell on the same slot as the peer link's connection event and kept being
+  deferred, and the phone took up to a minute to connect. A connected phone is asked for the same
+  100 ms interval (50–100 ms; the phone has the final say).
 
 **Recommendation:** 3× AAA if the enclosure allows it, 2× AAA for the smallest handheld.
 
@@ -109,7 +117,8 @@ Measure the real current on the PoC before choosing.
 - **Measure first:** battery current per board on 2× and 3× AAA, linked and searching, with USB
   unplugged.
 - Auto-off after a few idle minutes: HX711 power-down (also cuts the bridge excitation), OLED power
-  save, BLE off, then deep sleep with wake on the button (GPIO2 is an RTC pin).
+  save, BLE off, then deep sleep. With no button, only the power switch (or a reset) brings it back,
+  so auto-off is a safety net for a forgotten tool, not the normal way to turn it off.
 - Read the battery on GPIO1 and show a low-battery mark. Cut-off around 0.9 V per cell (alkaline).
 - PCB: consider a 32.768 kHz crystal on the module's XTAL_32K pins, so the BLE controller can
   keep time in light sleep without the main crystal running.

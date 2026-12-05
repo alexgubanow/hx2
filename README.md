@@ -18,9 +18,9 @@ and shows you the one number that matters most: **the difference between them (�
 └────────────────────────┘
 ```
 
-> **Status: bench electronics.** The firmware runs on two ESP32-S3 dev boards linked over BLE
-> (readings, tare and display work). Probe v1 is modelled and ready to print. Accuracy, noise and
-> battery life are calculated, not measured yet.
+> **Status: proof of concept done.** Two ESP32-S3 dev boards with probe v1 prototypes, linked over
+> BLE, with a web page for live readings and control. A Trident AWD tuned by pluck read 15–16 N on
+> both belts. Accuracy against known tension, noise and battery life are not measured yet.
 
 ---
 
@@ -76,8 +76,9 @@ printer's belt span length**. It's the same math on a Voron, a Core One or a
 Bambu-style frame, as long as the fixture fits on a free straight span.
 
 Two probes (A and B) each have their own load cell, HX711 and ESP32-S3 board. The two
-boards link over BLE, and both show A, B and Δ = A − B. Each probe is calibrated on
-its own board, and the calibration is stored there.
+boards link over BLE, and both show A and B. A phone connects to either board over BLE
+(a web page, [app/](app/)) for both readings, tare, hold, target and calibration; the boards
+have no buttons. Each probe is calibrated on its own board, and the calibration is stored there.
 
 Full derivation, error budget, and how to compare with the Hz/pluck method:
 [docs/measurement.md](docs/measurement.md).
@@ -90,7 +91,7 @@ Full derivation, error budget, and how to compare with the Hz/pluck method:
 | Power | 2 or 3× AAA through a buck-boost to 3.3 V, or USB-C | [docs/power.md](docs/power.md) |
 | ADC | 2× HX711 module | one per probe/board, **inside the probe head**, 10 SPS mode |
 | Sensor | 2× load cell | PoC: salvaged spoon-scale cells. Later: one documented standard cell |
-| Display | OLED: 0.91" 128×32 or 0.96" 128×64 I²C, or 1.3" 128×64 SPI (build-time choice) | white or green, no e-ink (too slow for live adjusting) |
+| Display | OLED: 0.91" 128×32 SSD1306, I²C | white or green, no e-ink (too slow for live adjusting) |
 | Probe | printed frame, 2× posts of 3× MR105ZZ bearings, printed nose sleeve on the cell | model, parameters and assembly in [cad/](cad/) |
 
 ![HX2 probe v1 (draft)](docs/img/hx2-probe-v1.png)
@@ -103,8 +104,9 @@ Rough cost: **≈ $20–35** for the electronics plus printed parts. BOM: [docs/
 hx2/
 ├── README.md
 ├── LICENSE              MIT
-├── platformio.ini       firmware build (ESP-IDF, ESP32-S3), one env per display
-├── sdkconfig.defaults   ESP-IDF settings shared by all envs
+├── platformio.ini       firmware build (ESP-IDF, ESP32-S3), one env for both boards
+├── sdkconfig.defaults   ESP-IDF settings
+├── app/                 phone page (Web Bluetooth): live readings and control
 ├── docs/
 │   ├── measurement.md   method, math, Hz comparison, error budget
 │   ├── mcu.md           ESP32-S3: PoC dev board, module on the PCB, pins
@@ -112,7 +114,7 @@ hx2/
 │   ├── bom.md           parts list, cheap/local options, donor scales
 │   ├── risks.md         assumptions & design risks, with validation tests
 │   └── img/             probe renders
-├── firmware/            main/ (app) + components/ (drivers, BLE link), ESP-IDF
+├── firmware/            main/ (app) + components/ (drivers, BLE), ESP-IDF
 ├── hardware/            wiring, schematic, later the custom PCB
 ├── cad/                 probe fixture models + geometry parameters
 └── tools/
@@ -122,9 +124,9 @@ hx2/
 ## Roadmap
 
 - [x] **v0: design.** Method, MCU choice, BOM, risks, firmware, probe v1 model
-- [ ] **v0.1: bench electronics.** two ESP32-S3 dev boards, each with one HX711 and an OLED, linked over BLE
-      (done: ESP-IDF firmware, link, tare, display). Still to do: noise and drift with the load cells clamped
-      to a desk, battery current
+- [x] **v0.1: proof of concept.** Two ESP32-S3 dev boards, each with one HX711 and an OLED, linked over BLE;
+      ESP-IDF firmware, web page control, force calibration, first readings on a printer. Not measured yet
+      (carried forward): noise and drift, battery current
 - [ ] **v0.2: calibration rig.** A belt over a bearing with hanging masses (known tension).
       Prove that force-to-tension works and measure the stretch and bending corrections
 - [ ] **v0.3: first probe.** Print and assemble probe v1 from [cad/](cad/) (fixed geometry, bearing posts, nose on the cell). Repeatability
@@ -133,8 +135,8 @@ hx2/
 - [ ] **v0.5: probe family.** Probe heads for 6/9 mm belts and short spans.
       Stacked-belt (double-decker) head for Voron-style layouts
 - [ ] **v0.6: custom PCB.** ESP32-S3-WROOM-1 module, buck-boost from 2–3× AAA, USB-C, HX711 connector, OLED header (one board per probe)
-- [ ] **v1.0: handheld product.** Enclosure with AAA holder, auto-off, hold/tare buttons, documented build
-- [ ] later: show Hz-equivalent at a chosen span, BLE readout/logging, built-in pluck (mic) mode
+- [ ] **v1.0: handheld product.** Enclosure with AAA holder, power switch, auto-off, documented build
+- [ ] later: show Hz-equivalent at a chosen span, logging on the phone page, built-in pluck (mic) mode
       to cross-check
 
 ## Contributing

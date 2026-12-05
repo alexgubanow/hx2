@@ -12,9 +12,9 @@ struct Data {
     char belt = 'A';   // 'A' or 'B'
     probe::Calibration cal = probe::default_calibration();
     // Target belt tension range: the display centres on the middle and frames a row inside it.
-    // Default: 9 mm GT2, 9..10 lbf.
-    float target_min_n = 40.0f;
-    float target_max_n = 44.5f;
+    // Default: the 9 mm GT2 preset (Voron, 105..115 Hz over 150 mm; main/config.hpp).
+    float target_min_n = 11.4f;
+    float target_max_n = 13.7f;
 };
 
 esp_err_t init();                 // NVS flash init (erases it if the partition layout changed)
