@@ -1,0 +1,9 @@
+# Line endings: LF everywhere, in the repo and in the working tree, on every OS.
+* text=auto eol=lf
+
+# Binary: never touch line endings, no text diffs
+*.png binary
+*.jpg binary
+*.stl binary
+*.sc  binary
+*.pdf binary
