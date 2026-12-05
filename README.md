@@ -21,6 +21,8 @@ and shows you the one number that matters most: **the difference between them (Î
 > **Status: proof of concept done.** Two ESP32-S3 dev boards with probe v1 prototypes, linked over
 > BLE, with a web page for live readings and control. A Trident AWD tuned by pluck read 15â€“16 N on
 > both belts. Accuracy against known tension, noise and battery life are not measured yet.
+>
+> **Web page:** https://alexgubanow.github.io/hx2/ (Chrome or Edge; Bluefy on iPhone), see [app/](app/).
 
 ---
 

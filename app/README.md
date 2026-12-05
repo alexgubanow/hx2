@@ -8,10 +8,10 @@ calibration, save).
 
 Web Bluetooth only runs on pages served over **HTTPS** (or from `localhost`).
 
-- **Phone:** host the page over HTTPS. The simplest way is GitHub Pages on this repo (Settings →
-  Pages → deploy from the branch, root folder); the page is then at `https://<user>.github.io/hx2/app/`.
-  Add it to the home screen to open it like an app.
-- **PC, for testing:** from the repo root run `python -m http.server 8000`, then open
+- **Published:** **https://alexgubanow.github.io/hx2/**. GitHub Pages serves this folder; the
+  workflow [.github/workflows/pages.yml](../.github/workflows/pages.yml) redeploys it whenever `app/`
+  changes on `main`. On a phone, add it to the home screen to open it like an app.
+- **Local copy, for testing changes:** from the repo root run `python -m http.server 8000`, then open
   `http://localhost:8000/app/` in Chrome or Edge.
 
 | Platform | Browser |
