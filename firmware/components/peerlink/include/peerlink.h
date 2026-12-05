@@ -23,6 +23,7 @@ typedef struct {
     uint8_t group;   // only boards with the same group link up
     void (*on_peer_reading)(char belt, float tension_n, bool stable, void *ctx);
     void (*on_peer_tare)(char belt, void *ctx);          // belt: 'A', 'B' or '*'
+    void (*on_peer_target)(float min_n, float max_n, void *ctx);
     void (*on_link_state)(bool linked, void *ctx);
     void *ctx;
 } peerlink_config_t;
@@ -37,6 +38,7 @@ typedef struct {
 esp_err_t peerlink_init(const peerlink_config_t *cfg);
 void peerlink_publish(char belt, float tension_n, bool stable);
 void peerlink_request_tare(char belt);
+void peerlink_send_target(float min_n, float max_n);   // target tension range, for both boards
 bool peerlink_is_linked(void);
 void peerlink_address(char *buf, size_t len);   // "aa:bb:cc:dd:ee:ff"
 peerlink_stats_t peerlink_stats(void);

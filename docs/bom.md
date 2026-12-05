@@ -21,9 +21,11 @@ load cell. Only digital lines (VCC, GND, DT, SCK) run down the cable, so the
 - **Full bridge (4 wires) or half bridge (3 wires)?** The HX711 needs a full bridge. A 3-wire half
   bridge can be completed with two matched resistors (e.g. 1 kΩ 0.1 %), but drift gets worse.
 - **Bridge resistance:** measure E+ to E− and A+ to A−, typically ~1 kΩ. This also identifies the wires.
-- **Capacity:** spoon scales are usually 300–500 g. The design point needs ~130–300 g at
-  10–25 N, so a 300 g cell needs a **mechanical overload stop** on the beam. Read the label on the
-  cell or the scale's max rating.
+- **Capacity:** spoon scales are usually 300–500 g. At the design point (s = 80, d = 2.5) the cell
+  sees 0.125 × the belt tension: **340–396 g for 6 mm GT2** (6–7 lbf, 26.7–31.1 N) and
+  **509–566 g for 9 mm GT2** (9–10 lbf, 40.0–44.5 N). So a 300 g cell is too small for either, and a
+  500 g cell only suits 6 mm belts, with a **mechanical overload stop** on the beam. The 1 kg bar
+  cell (item 2) runs at up to 57 %. Read the label on the cell or the scale's max rating.
 - **Mounting:** sketch the hole positions and threads. The probe head gets designed around them.
 
 **Check on each HX711 when it arrives:**

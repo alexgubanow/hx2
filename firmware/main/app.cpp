@@ -58,6 +58,8 @@ private:
     bool start_capture(Capture::Kind kind, float known_n, const Command* cmd, uint32_t now);
     void finish_capture(bool ok);
 
+    bool set_target(float min_n, float max_n, bool tell_peer);
+
     ui::Reading resolve(char belt, uint32_t now) const;
     void render(uint32_t now);
     void print_status(uint32_t now) const;
@@ -123,6 +125,9 @@ void App::handle(const Event& e, uint32_t now) {
     case Event::Type::PeerTare:
         if (covers_us(e.belt) && probe_.online(now)) start_capture(Capture::Kind::Tare, 0.0f, nullptr, now);
         break;
+    case Event::Type::PeerTarget:
+        set_target(e.target.min_n, e.target.max_n, false);
+        break;
     case Event::Type::LinkState:
         linked_ = e.linked;
         ESP_LOGI(TAG, "link %s", linked_ ? "up" : "down");
@@ -175,6 +180,9 @@ void App::on_command(const Command& c, uint32_t now) {
         c.finish(probe_.online(now) && probe::calibrate_tension(probe_.cal, measured_k1, c.value));
         break;
     }
+    case CommandId::SetTarget:
+        c.finish(set_target(c.value, c.value2, true));
+        break;
     case CommandId::SetGeometry:
         c.finish(probe::set_geometry(probe_.cal, c.value, c.value2));
         break;
@@ -243,6 +251,18 @@ void App::finish_capture(bool ok) {
     dirty_ = true;
 }
 
+// The target range is shared: set here or by the peer, applied and saved on both boards.
+bool App::set_target(float min_n, float max_n, bool tell_peer) {
+    if (!(min_n > 0.0f) || !(max_n >= min_n)) return false;
+    settings_.target_min_n = min_n;
+    settings_.target_max_n = max_n;
+    if (tell_peer) peerlink_send_target(min_n, max_n);
+    settings_.cal = probe_.cal;
+    const bool saved = settings::save(settings_) == ESP_OK;
+    ESP_LOGI(TAG, "target %.1f..%.1f N%s", min_n, max_n, tell_peer ? "" : " (from peer)");
+    return saved;
+}
+
 // Belt `belt` as shown: this board's probe, or the peer's latest reading.
 ui::Reading App::resolve(char belt, uint32_t now) const {
     ui::Reading r;
@@ -270,9 +290,9 @@ void App::render(uint32_t now) {
     case Capture::Kind::None:     break;
     }
     if (hold_) {
-        ui::draw(held_a_, held_b_, true);
+        ui::draw(held_a_, held_b_, settings_.target_min_n, settings_.target_max_n);
     } else {
-        ui::draw(resolve('A', now), resolve('B', now), false);
+        ui::draw(resolve('A', now), resolve('B', now), settings_.target_min_n, settings_.target_max_n);
     }
 }
 
@@ -282,6 +302,10 @@ void App::print_status(uint32_t now) const {
                 settings_.belt, static_cast<long>(c.offset), c.counts_per_n, c.span_mm, c.defl_mm, c.k,
                 static_cast<long>(probe_.raw_mean()), probe_.force_n(), probe_.tension_n(),
                 probe_.online(now) ? (probe_.stable(now) ? "stable" : "settling") : "OFFLINE");
+
+    output::printf("target: %.1f..%.1f N (%.1f..%.1f lbf), fine zone +-%.0f%% of the middle\n",
+                   settings_.target_min_n, settings_.target_max_n, settings_.target_min_n / config::kLbf,
+                   settings_.target_max_n / config::kLbf, config::kFineBand * 100.0f);
 
     const char other = settings_.belt == 'A' ? 'B' : 'A';
     const ui::Reading p = resolve(other, now);

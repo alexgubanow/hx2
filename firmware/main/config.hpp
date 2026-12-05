@@ -20,6 +20,23 @@ constexpr uint32_t kCaptureTimeoutMs = 1500;   // capture gives up after this lo
 constexpr uint32_t kPeerTimeoutMs    = 500;    // peer reading older than this => shown offline
 
 // UI
+// Each row's bar is relative to the target range (a setting shared by both boards). The
+// centre notch is the middle of the range; inside the range the row is framed.
+constexpr float kFineBand = 0.20f;   // within +-20 % of the middle: zoomed bar around the notch
+
+// Target ranges for `target <name>`. `target <N>` alone means N +-kSingleTargetBand.
+// Between Gates' minimum and general static tension for 2 mm GT belts: docs/measurement.md,
+// "Target tension".
+constexpr float kLbf = 4.44822f;   // N per lbf
+struct TargetPreset {
+    const char* name;
+    float min_n, max_n;
+};
+constexpr TargetPreset kTargetPresets[] = {
+    {"6mm", 6.0f * kLbf, 7.0f * kLbf},    // GT2 6 mm: 6..7 lbf = 26.7..31.1 N
+    {"9mm", 9.0f * kLbf, 10.0f * kLbf},   // GT2 9 mm: 9..10 lbf = 40.0..44.5 N
+};
+constexpr float kSingleTargetBand = 0.03f;
 constexpr uint32_t kDrawIntervalMs = 100;
 constexpr uint32_t kIdleTickMs     = 250;   // app wakes at least this often (peer timeouts)
 constexpr uint32_t kButtonPollMs   = 20;    // while the button is held

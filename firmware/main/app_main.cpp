@@ -84,6 +84,10 @@ extern "C" void app_main() {
                 post(Event{.type = Event::Type::PeerReading, .peer = {belt, stable, t}});
             },
         .on_peer_tare = [](char belt, void*) { post(Event{.type = Event::Type::PeerTare, .belt = belt}); },
+        .on_peer_target =
+            [](float min_n, float max_n, void*) {
+                post(Event{.type = Event::Type::PeerTarget, .target = {min_n, max_n}});
+            },
         .on_link_state = [](bool linked, void*) { post(Event{.type = Event::Type::LinkState, .linked = linked}); },
         .ctx = nullptr,
     };

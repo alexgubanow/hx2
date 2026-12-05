@@ -1,52 +1,79 @@
 #include "ui.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+
+#include "config.hpp"
 
 namespace hx2::ui {
 
 namespace {
 
-struct Layout {
-    const uint8_t* font;
-    int col;                      // character width, px
-    int row_a, row_b, rule, row_d;  // baselines / rule y
-    int tri;                      // delta triangle height
-    int msg1, msg2;               // message() baselines
-};
-constexpr Layout kTall  = {u8g2_font_profont17_mr, 9, 15, 34, 40, 60, 10, 24, 48};
-constexpr Layout kShort = {u8g2_font_6x10_mr, 6, 9, 20, 22, 31, 7, 13, 29};
+constexpr int kMargin = 4;   // px, text inset from the left and right edges
+constexpr int kRowGap = 2;   // px between the two rows, so two full bars don't merge
 
 display::Display oled;
-const Layout*    L = &kTall;
 
 u8g2_t* g() { return oled.u8g2(); }
 
-void text(int col, int baseline, const char* s) {
-    u8g2_DrawStr(g(), col * L->col, baseline, s);
+// Monospace, so the digits don't shift as the value changes.
+const uint8_t* font_for_height(int screen_h) {
+    return screen_h >= 64 ? u8g2_font_profont29_mr : u8g2_font_profont17_mr;
 }
 
-void draw_delta(int x, int baseline) {   // outline triangle: the fonts have no glyph for it
-    const int h = L->tri, w = h - (h & 1);
-    u8g2_DrawLine(g(), x, baseline, x + w / 2, baseline - h);
-    u8g2_DrawLine(g(), x + w / 2, baseline - h, x + w, baseline);
-    u8g2_DrawLine(g(), x, baseline, x + w, baseline);
-}
+void bar(const Reading& r, float min_n, float max_n, int top, int height) {
+    const float target_n = 0.5f * (min_n + max_n);
+    if (!r.online || !(target_n > 0.0f)) return;
+    const int width = u8g2_GetDisplayWidth(g());
+    const int centre = width / 2;
+    const float err = (r.tension_n - target_n) / target_n;   // fraction of the middle
 
-// Marker column: '=' stable, '~' settling, 'H' display held.
-void row(char label, int baseline, const Reading& r, bool hold) {
-    const char name[2] = {r.remote ? static_cast<char>(std::tolower(label)) : label, 0};
-    text(0, baseline, name);
-    if (!r.online) {
-        text(2, baseline, r.remote ? "-- no peer" : "-- no hx --");
-        return;
+    u8g2_SetDrawColor(g(), 1);
+    if (r.tension_n >= min_n && r.tension_n <= max_n) {
+        u8g2_DrawFrame(g(), 0, top, width, height);
+    } else if (std::fabs(err) <= config::kFineBand) {
+        const int dx = static_cast<int>(std::lround(err / config::kFineBand * centre));
+        if (dx > 0) u8g2_DrawBox(g(), centre, top, dx, height);
+        if (dx < 0) u8g2_DrawBox(g(), centre + dx, top, -dx, height);
+    } else {
+        const float frac = std::clamp(r.tension_n / (2.0f * target_n), 0.0f, 1.0f);
+        const int fill = static_cast<int>(std::lround(frac * width));
+        if (fill > 0) u8g2_DrawBox(g(), 0, top, fill, height);
     }
-    char buf[16];
-    std::snprintf(buf, sizeof buf, "%7.2f N", r.tension_n);
-    text(2, baseline, buf);
-    const char mark[2] = {hold ? 'H' : (r.stable ? '=' : '~'), 0};
-    text(13, baseline, mark);
+}
+
+// Target mark: 2 px wide ticks at the top and bottom edge, clear of the text.
+void notch(int top, int height) {
+    const int centre = u8g2_GetDisplayWidth(g()) / 2;
+    const int len = std::max(2, (height - u8g2_GetAscent(g())) / 2 - 1);
+    u8g2_SetDrawColor(g(), 2);
+    u8g2_DrawBox(g(), centre - 1, top, 2, len);
+    u8g2_DrawBox(g(), centre - 1, top + height - len, 2, len);
+}
+
+void row(char letter, const Reading& r, float min_n, float max_n, int top, int height) {
+    const int width = u8g2_GetDisplayWidth(g());
+    bar(r, min_n, max_n, top, height);
+    notch(top, height);
+
+    // XOR: the text shows dark over the bar and light over the empty part.
+    u8g2_SetDrawColor(g(), 2);
+    const int baseline = top + (height + u8g2_GetAscent(g())) / 2;
+
+    const char name[2] = {r.remote ? static_cast<char>(std::tolower(letter)) : letter, 0};
+    u8g2_DrawStr(g(), kMargin, baseline, name);
+
+    char value[12];
+    if (r.online) {
+        const float t = std::fabs(r.tension_n) < 0.05f ? 0.0f : r.tension_n;   // no "-0.0"
+        std::snprintf(value, sizeof value, "%.1f", t);
+    } else {
+        std::snprintf(value, sizeof value, "--");
+    }
+    u8g2_DrawStr(g(), width - kMargin - u8g2_GetStrWidth(g(), value), baseline, value);
+    u8g2_SetDrawColor(g(), 1);
 }
 
 }  // namespace
@@ -54,39 +81,28 @@ void row(char label, int baseline, const Reading& r, bool hold) {
 esp_err_t init(const display::Config& cfg) {
     const esp_err_t err = oled.init(cfg);
     if (err != ESP_OK) return err;
-    L = u8g2_GetDisplayHeight(g()) < 64 ? &kShort : &kTall;
-    u8g2_SetFont(g(), L->font);
-    u8g2_SetFontMode(g(), 1);
+    u8g2_SetFont(g(), font_for_height(u8g2_GetDisplayHeight(g())));
+    u8g2_SetFontMode(g(), 1);   // transparent, needed for XOR text
     return ESP_OK;
 }
 
 void message(const char* line1, const char* line2) {
+    const int h = u8g2_GetDisplayHeight(g());
+    const int row_h = (h - kRowGap) / 2;
     u8g2_ClearBuffer(g());
-    text(0, L->msg1, line1);
-    if (line2) text(0, L->msg2, line2);
+    u8g2_SetDrawColor(g(), 1);
+    const int ascent = u8g2_GetAscent(g());
+    u8g2_DrawStr(g(), kMargin, (row_h + ascent) / 2, line1);
+    if (line2) u8g2_DrawStr(g(), kMargin, row_h + kRowGap + (row_h + ascent) / 2, line2);
     oled.flush();
 }
 
-void draw(const Reading& a, const Reading& b, bool hold) {
+void draw(const Reading& a, const Reading& b, float target_min_n, float target_max_n) {
+    const int h = u8g2_GetDisplayHeight(g());
+    const int row_h = (h - kRowGap) / 2;
     u8g2_ClearBuffer(g());
-    row('A', L->row_a, a, hold);
-    row('B', L->row_b, b, hold);
-    u8g2_DrawHLine(g(), 0, L->rule, u8g2_GetDisplayWidth(g()));
-
-    draw_delta(0, L->row_d);
-    if (a.online && b.online) {
-        const float d = a.tension_n - b.tension_n;
-        const float mean = 0.5f * (a.tension_n + b.tension_n);
-        char buf[16];
-        std::snprintf(buf, sizeof buf, "%7.2f", d);
-        text(2, L->row_d, buf);
-        if (std::fabs(mean) > 0.5f) {
-            std::snprintf(buf, sizeof buf, "%+4.0f%%", 100.0f * d / mean);
-            u8g2_DrawStr(g(), u8g2_GetDisplayWidth(g()) - 5 * L->col, L->row_d, buf);
-        }
-    } else {
-        text(2, L->row_d, "   --");
-    }
+    row('A', a, target_min_n, target_max_n, 0, row_h);
+    row('B', b, target_min_n, target_max_n, row_h + kRowGap, row_h);
     oled.flush();
 }
 

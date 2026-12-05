@@ -111,7 +111,8 @@ all unspecified, and replacements won't be identical.
 
 ## 9. Things this design assumes and you should confirm
 
-- [ ] Typical target tensions are roughly 5–25 N, so a 1 kg cell at s=80/d=2.5 suits all printers
+- [ ] Target tensions are 6–7 lbf (26.7–31.1 N) for 6 mm GT2 and 9–10 lbf (40.0–44.5 N) for 9 mm GT2,
+      so a 1 kg cell at s=80/d=2.5 (≤ 566 g at 44.5 N) suits both
 - [ ] Users accept a clip-on probe (vs a contactless pluck)
 - [ ] Stock Trident A/B belts are 9 mm. Confirm on the Siboor AWD kit
 - [ ] What span the 120 Hz figure was measured on

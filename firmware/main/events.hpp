@@ -15,6 +15,7 @@ enum class CommandId : uint8_t {
     CalForce,      // value: known nose force, N
     CalTension,    // value: known belt tension, N
     SetGeometry,   // value: span mm, value2: deflection mm
+    SetTarget,     // value: range min N, value2: range max N (both boards, saved)
     Show,
     Save,
     Load,
@@ -37,6 +38,7 @@ struct Event {
         Sample,        // sample: new HX711 conversion
         PeerReading,   // peer: reading from the other board
         PeerTare,      // belt: the other board asks us to tare
+        PeerTarget,    // target: the other board set the target range
         LinkState,     // linked
         ButtonShort,
         ButtonLong,
@@ -47,6 +49,7 @@ struct Event {
     union {
         struct { int32_t raw; uint32_t ms; } sample;
         struct { char belt; bool stable; float tension_n; } peer;
+        struct { float min_n, max_n; } target;
         char    belt;
         bool    linked;
         Command command;

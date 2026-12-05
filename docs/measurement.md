@@ -48,10 +48,13 @@ Worked numbers (from `tools/tension.py design`):
 | 15 | 80 | 2.5 | 1.87 N (191 g) | 0.125 | 0.16 mm |
 | 15 | 60 | 3.0 | 2.99 N (304 g) | 0.199 | 0.30 mm |
 | 15 | 100 | 2.0 | 1.20 N (122 g) | 0.080 | 0.08 mm |
+| 26.7 (6 lbf, 6 mm GT2 min) | 80 | 2.5 | 3.33 N (340 g) | 0.125 | 0.16 mm |
+| 44.5 (10 lbf, 9 mm GT2 max) | 80 | 2.5 | 5.55 N (566 g) | 0.125 | 0.16 mm |
 
-**Starting design point: s = 80 mm, d = 2.5 mm.** At normal tensions the load
-is about 100–300 g, which leaves a 1 kg cell lots of overload margin for
-clumsy hands. The HX711 resolves well below 0.1 g, so resolution isn't the
+**Starting design point: s = 80 mm, d = 2.5 mm.** The load is about 0.125 × the
+belt tension: 340–396 g for 6 mm GT2 (6–7 lbf), 509–566 g for 9 mm GT2
+(9–10 lbf). A 1 kg cell stays under 60 % of its rating, which leaves overload
+margin for clumsy hands. The HX711 resolves well below 0.1 g, so resolution isn't the
 limit. Fixture repeatability is.
 
 ### How errors in `s` and `d` show up
@@ -126,6 +129,40 @@ Notes:
 
 The firmware can later show an **"equivalent Hz at L mm"** using a stored `L`
 and `μ`, so users can follow existing guides.
+
+## Target tension
+
+No official source gives a 3D-printer value. Gates gives a range for 2 mm GT belts, and the HX2
+presets sit inside it.
+
+**Gates** ([Light Power & Precision Drive Design Manual](https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf),
+section III "Belt Tensioning", pp. 64–66; belt section "2MGT GT3", the same 2 mm GT tooth profile
+printers use as "GT2"). All values per span:
+
+| | 6 mm | 9 mm | Meaning |
+|---|---|---|---|
+| Minimum Tst (Table 7) | 2.1 lb = 9.3 N | 3.2 lb = 14.2 N | least tension for the belt to wrap and mesh; for lightly loaded motion-transfer drives |
+| General static tension (Table 8) | 10 lb = 44.5 N | 17 lb = 75.6 N | "a quick value ... as a starting point" for power-transmission drives with loosely known loads |
+
+- **Registration (positioning) drives:** start from Table 8 × 1.5–2.0, then "determine
+  experimentally". A printer axis is a lightly loaded positioning drive, so Gates leaves the
+  exact value to testing.
+- **New belts:** measure at 1.0–1.1 × Tst. **Used belts** being re-installed: 0.7–0.8 × Tst.
+
+**HX2 presets** (`target 6mm` / `target 9mm`, [firmware/README.md](../firmware/README.md)):
+
+| Belt | Target | Tension | Load on the cell (s = 80, d = 2.5) | Pluck frequency over 150 mm |
+|---|---|---|---|---|
+| 6 mm GT2 | 6–7 lbf | 26.7–31.1 N | 340–396 g | ~196–212 Hz (μ = 7.7 g/m) |
+| 9 mm GT2 | 9–10 lbf | 40.0–44.5 N | 509–566 g | ~197–207 Hz (μ = 11.5 g/m) |
+
+- Both sit between Gates' minimum (about 3× above it) and Table 8 (55–65 % of it), and they scale
+  with belt width the way Gates' values do: 6.5 lbf × 9/6 ≈ 9.75 lbf.
+- **Much higher than the Voron guide**, which targets 110 Hz over 150 mm (~8.4 N on 6 mm belts,
+  near Gates' minimum). Higher tension costs idler bearing life; the right value for a given
+  printer is the one that tests well. Set it with `target <min> <max>` (N) if the presets don't fit.
+- For balancing A against B, the exact target matters less than getting both belts to the same
+  value.
 
 ## Calibration (per channel, stored on device)
 

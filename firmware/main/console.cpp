@@ -87,6 +87,31 @@ int cmd_fix(int argc, char** argv) {
     return run(c);
 }
 
+// target 9mm | target <min> <max> | target <N> (+-3 %). Sets and saves both boards.
+int cmd_target(int argc, char** argv) {
+    Command c = cmd(CommandId::SetTarget);
+    bool ok = false;
+    if (argc == 2) {
+        for (const config::TargetPreset& p : config::kTargetPresets) {
+            if (std::strcmp(argv[1], p.name) == 0) {
+                c.value = p.min_n;
+                c.value2 = p.max_n;
+                ok = true;
+            }
+        }
+        float n;
+        if (!ok && float_arg(argv[1], n) && n > 0) {
+            c.value = n * (1.0f - config::kSingleTargetBand);
+            c.value2 = n * (1.0f + config::kSingleTargetBand);
+            ok = true;
+        }
+    } else if (argc == 3) {
+        ok = float_arg(argv[1], c.value) && float_arg(argv[2], c.value2) && c.value > 0 && c.value2 >= c.value;
+    }
+    if (!ok) return usage("target 6mm | 9mm | <newtons> | <min_N> <max_N>");
+    return run(c);
+}
+
 int cmd_show(int, char**)   { return run(cmd(CommandId::Show), true); }
 int cmd_save(int, char**)   { return run(cmd(CommandId::Save)); }
 int cmd_load(int, char**)   { return run(cmd(CommandId::Load)); }
@@ -112,6 +137,7 @@ constexpr Entry kCommands[] = {
     {"cal", "<grams>", "Known mass resting on this probe's nose -> counts/N", cmd_cal},
     {"rig", "<newtons>", "This probe on a belt of known tension -> correction k", cmd_rig},
     {"fix", "<span_mm> <deflection_mm>", "Set this probe's fixture geometry", cmd_fix},
+    {"target", "6mm|9mm|<N>|<min> <max>", "Target tension range; sets and saves both boards", cmd_target},
     {"show", nullptr, "Calibration, live values, link and chip state", cmd_show},
     {"save", nullptr, "Store belt and calibration in flash", cmd_save},
     {"load", nullptr, "Reload belt and calibration from flash", cmd_load},

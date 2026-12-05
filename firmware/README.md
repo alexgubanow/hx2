@@ -90,16 +90,32 @@ console REPL task ──────────────┘    (commands)
 
 ## Display
 
+Two rows, one per belt: the letter and the tension in N, over a bar. The notch at the centre of
+each row is the middle of the target range.
+
 ```
-A   14.82 N  =      '=' stable  '~' settling  'H' held
-B   15.61 N  =
-────────────────
-Δ   -0.79    -5%    Δ = A − B, % of the mean
+coarse (more than 20 % from the middle): bar fills from the left; half width = target
+│██████████████        ╻             A  21.3 │
+
+fine (within ±20 %): bar grows out of the notch; left = under, right = over
+│                ███████╻             A  39.2 │
+
+on target (inside the target range): no bar, frame around the row
+┌────────────────────────────────────────────┐
+│                       ╻             A  42.1 │
+└────────────────────────────────────────────┘
 ```
 
-The 0.91" 128×32 panel shows the same three rows in a smaller font. A **lower-case label** (`a`,
-`b`) means that value comes from the other board. `-- no hx --` means this board's HX711 isn't
-answering; `-- no peer` means no reading from the other board in the last 0.5 s.
+The text is drawn inverted over the bar. A **lower-case letter** (`a`, `b`) means that value comes
+from the other board; `--` means no reading (this board's HX711 not answering, or nothing from the
+peer in the last 0.5 s). Long press (hold) freezes the screen. Same layout on the 0.91" 128×32
+panel, in a smaller font.
+
+**Target range:** `target 6mm` (GT2 6 mm: 6–7 lbf, 26.7–31.1 N), `target 9mm` (GT2 9 mm: 9–10 lbf,
+40.0–44.5 N, the default), `target <min> <max>` in N, or `target <N>` for N ±3 %. Setting it on
+either board sets and saves it on both. Presets and the ±20 % fine zone are in
+`main/config.hpp`. Where the preset values come from (Gates' tensioning tables):
+[docs/measurement.md](../docs/measurement.md#target-tension).
 
 ## Two boards (BLE link)
 
@@ -110,7 +126,7 @@ link forms about a second after power-up.
 - **Set each board's belt once:** `chan a` on one board, `chan b` on the other, then `save`. A fresh
   board defaults to A.
 - Each board calibrates its own probe (`cal`, `save` on that board).
-- **Tare** (button or `tare`) zeroes both boards at once.
+- **Tare** (button or `tare`) zeroes both boards at once. **Target** (`target`) is set on both too.
 - Boards only link within the same link group (Kconfig, default 0). Give a second HX2 pair nearby a
   different group.
 - If both boards are set to the same belt, each shows only its own and the other row stays empty.
@@ -128,7 +144,8 @@ tare [a|b]            zero both belts, or just one, on whichever board has it (p
 cal 200               200 g resting on this probe's nose (probe upside down, nose up)
 rig 9.81              this probe clamped on the rig belt, 1 kg hanging
 fix 80 2.5            this probe's geometry s=80 mm, d=2.5 mm
-show                  calibration, live values, link, chip temperature, dropped console text
+target 9mm            target range: 6mm | 9mm | <N> | <min_N> <max_N>; sets and saves both boards
+show                  calibration, target, live values, link, chip temperature, dropped console text
 save | load           store / reload the belt letter and the calibration
 stream                toggle CSV (ms,raw,TA,TB) for creep/noise logging
 pm                    power-management locks (what keeps the chip awake)

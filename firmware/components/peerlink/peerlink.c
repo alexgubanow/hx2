@@ -19,9 +19,9 @@ static const char *TAG = "peerlink";
 /* ---- wire format ------------------------------------------------------------------- */
 
 #define PKT_MAGIC 0x52325848u   /* "HX2R" */
-#define PKT_PROTO 1             /* bump when packet_t changes */
+#define PKT_PROTO 2             /* bump when packet_t changes */
 
-enum { MSG_READING = 1, MSG_TARE = 2 };
+enum { MSG_READING = 1, MSG_TARE = 2, MSG_TARGET = 3 };
 enum { FLAG_STABLE = 1 };
 
 typedef struct __attribute__((packed)) {
@@ -31,7 +31,8 @@ typedef struct __attribute__((packed)) {
     uint8_t  type;
     uint8_t  belt;      /* 'A', 'B'; '*' = both (tare) */
     uint8_t  flags;
-    float    tension_n;
+    float    value;     /* reading: tension N; target: range min N */
+    float    value2;    /* target: range max N */
 } packet_t;
 
 /* ---- timing ------------------------------------------------------------------------ */
@@ -121,9 +122,11 @@ static void handle_packet(const uint8_t *data, size_t len) {
     if (p.magic != PKT_MAGIC || p.proto != PKT_PROTO || p.group != s_cfg.group) return;
 
     if (p.type == MSG_READING && (p.belt == 'A' || p.belt == 'B')) {
-        if (s_cfg.on_peer_reading) s_cfg.on_peer_reading((char)p.belt, p.tension_n, p.flags & FLAG_STABLE, s_cfg.ctx);
+        if (s_cfg.on_peer_reading) s_cfg.on_peer_reading((char)p.belt, p.value, p.flags & FLAG_STABLE, s_cfg.ctx);
     } else if (p.type == MSG_TARE && (p.belt == 'A' || p.belt == 'B' || p.belt == '*')) {
         if (s_cfg.on_peer_tare) s_cfg.on_peer_tare((char)p.belt, s_cfg.ctx);
+    } else if (p.type == MSG_TARGET && p.value > 0.0f && p.value2 >= p.value) {
+        if (s_cfg.on_peer_target) s_cfg.on_peer_target(p.value, p.value2, s_cfg.ctx);
     }
 }
 
@@ -396,12 +399,17 @@ esp_err_t peerlink_init(const peerlink_config_t *cfg) {
 
 void peerlink_publish(char belt, float tension_n, bool stable) {
     const packet_t p = {PKT_MAGIC, PKT_PROTO, s_cfg.group, MSG_READING, (uint8_t)belt,
-                        stable ? FLAG_STABLE : 0, tension_n};
+                        stable ? FLAG_STABLE : 0, tension_n, 0.0f};
     send_packet(&p);
 }
 
 void peerlink_request_tare(char belt) {
-    const packet_t p = {PKT_MAGIC, PKT_PROTO, s_cfg.group, MSG_TARE, (uint8_t)belt, 0, 0.0f};
+    const packet_t p = {PKT_MAGIC, PKT_PROTO, s_cfg.group, MSG_TARE, (uint8_t)belt, 0, 0.0f, 0.0f};
+    send_packet(&p);
+}
+
+void peerlink_send_target(float min_n, float max_n) {
+    const packet_t p = {PKT_MAGIC, PKT_PROTO, s_cfg.group, MSG_TARGET, '*', 0, min_n, max_n};
     send_packet(&p);
 }
 
