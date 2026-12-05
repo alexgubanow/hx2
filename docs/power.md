@@ -54,34 +54,62 @@ BAT+ ── 1 M ──┬── 1 M ── GND        (battery sense, after the 
 
 | Load at 3.3 V, per board | Current |
 |---|---|
-| ESP32-S3 at 80 MHz, radios off | ~20–30 mA |
+| ESP32-S3, mostly in light sleep (wakes ~10× a second for a sample, 40–80 MHz when awake) | a few mA (to measure) |
 | HX711 | ~1.5 mA |
 | Load cell bridge (1 kΩ spoon-scale cell) | ~3.3 mA (a 350 Ω cell draws ~9.4 mA) |
 | OLED, mostly black screen | ~5–20 mA |
-| **Total, radio off** | **~30–55 mA → ~0.1–0.18 W** |
-| BLE link to the other board (connected, 50–100 ms interval) | a few mA more (to measure) |
+| BLE link to the other board (100 ms connection interval, modem sleep between events) | ~1 mA (to measure) |
+| **Total** | **~10–30 mA → ~0.035–0.1 W** |
+
+The CPU figure is the uncertain one. Awake at 80 MHz the S3 draws ~20–30 mA; the firmware is
+built to sleep between events (see below), but how much of the time it really sleeps has not been
+measured yet. With it awake all the time, the total is ~30–55 mA (the earlier Arduino firmware).
 
 AAA alkaline holds roughly 1.2 Wh per cell at this drain. With ~85 % converter efficiency:
 
-- **2× AAA:** ~2.4 Wh → roughly **11–20 h** of measuring.
-- **3× AAA:** ~3.6 Wh → roughly **17–30 h**, and it stays above the regulator's start-up voltage longer.
+| Pack | Energy | Sleeping CPU (~10–30 mA) | CPU awake (~30–55 mA) |
+|---|---|---|---|
+| **2× AAA** | ~2.4 Wh | ~20–60 h | ~11–20 h |
+| **3× AAA** | ~3.6 Wh | ~30–90 h | ~17–30 h |
 
-A tension check takes minutes, so either is enough with **auto-off**. Without it, a forgotten
-tool drains its cells in a day. Measure the real current on the PoC before choosing.
+3× AAA also stays above the regulator's start-up voltage longer. A tension check takes minutes, so
+either is enough with **auto-off**. Without it, a forgotten tool drains its cells in a few days.
+Measure the real current on the PoC before choosing.
+
+## What the firmware does for battery life
+
+- **Light sleep between events.** Every task blocks until something happens (HX711 data ready, the
+  button, a BLE event, a timer), and ESP-IDF power management (`CONFIG_PM_ENABLE`, tickless idle)
+  puts the chip in light sleep whenever all of them are blocked. Awake, the CPU runs at 80 MHz, the
+  lowest clock BLE supports, and drops to 40 MHz when idle.
+- **No wasted screen traffic.** A frame goes to the OLED only when it differs from the last one.
+- **USB keeps it awake.** While a USB host is connected, the chip stays out of light sleep
+  (`CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION`), because the USB console doesn't work in light sleep. So
+  battery current has to be measured on battery, with USB unplugged. `pm` in the console lists what
+  holds the chip awake.
 
 **Two-board link:** BLE, not Wi-Fi/ESP-NOW. ESP-NOW needs the Wi-Fi receiver on all the time
-(~80–100 mA, a third of the battery life). A BLE connection wakes the radio for about a millisecond
-per connection event, so its cost is small next to the CPU and the OLED. Two caveats:
+(~80–100 mA, a third of the battery life). BLE settings (`components/peerlink`, `sdkconfig.defaults`):
 
-- The prebuilt Arduino core ships with BLE modem sleep and automatic light sleep off
-  (`CONFIG_BT_CTRL_MODEM_SLEEP`, `CONFIG_PM_ENABLE`), so the controller's clocks stay on between
-  events. Turning them on needs a custom core build (e.g. pioarduino with `custom_sdkconfig`).
-- Until the boards are linked, each advertises every 100 ms and scans 37 ms of every 307 ms.
+- **TX power −24 dBm,** the lowest. The boards pair at under a metre.
+- **Connected:** one connection event every 100 ms, matching the HX711's 10 samples per second.
+  Between events the controller modem-sleeps (`CONFIG_BT_CTRL_MODEM_SLEEP`). Its sleep clock is
+  the main crystal, kept powered in light sleep so the link keeps its timing; a 32 kHz crystal on
+  the PCB would save that current (see the to-dos).
+- **Searching:** both boards advertise and scan. For 30 s after power-up or a lost link: advertise
+  every 100 ms, scan 320 ms of every 1 s (link within ~1 s). After that, while the peer is off or
+  away: advertise every 300 ms, scan 320 ms of every 10 s (3.2 % duty, link within ~10 s). Every
+  scan window is longer than either advertising interval, so a window can't fall between the peer's
+  adverts, whichever phase each board is in.
 
 **Recommendation:** 3× AAA if the enclosure allows it, 2× AAA for the smallest handheld.
 
 ## Firmware to-dos for battery use
 
-- Auto-off after a few idle minutes: HX711 power-down (also cuts the bridge excitation), OLED power save,
-  then deep sleep with wake on the button.
+- **Measure first:** battery current per board on 2× and 3× AAA, linked and searching, with USB
+  unplugged.
+- Auto-off after a few idle minutes: HX711 power-down (also cuts the bridge excitation), OLED power
+  save, BLE off, then deep sleep with wake on the button (GPIO2 is an RTC pin).
 - Read the battery on GPIO1 and show a low-battery mark. Cut-off around 0.9 V per cell (alkaline).
+- PCB: consider a 32.768 kHz crystal on the module's XTAL_32K pins, so the BLE controller can
+  keep time in light sleep without the main crystal running.

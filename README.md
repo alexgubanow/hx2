@@ -18,8 +18,9 @@ and shows you the one number that matters most: **the difference between them (�
 └────────────────────────┘
 ```
 
-> **Status: design stage.** The firmware builds and probe v1 is modelled and ready to print,
-> but nothing is verified yet. Numbers are calculated, not measured.
+> **Status: bench electronics.** The firmware runs on two ESP32-S3 dev boards linked over BLE
+> (readings, tare and display work). Probe v1 is modelled and ready to print. Accuracy, noise and
+> battery life are calculated, not measured yet.
 
 ---
 
@@ -102,7 +103,8 @@ Rough cost: **≈ $20–35** for the electronics plus printed parts. BOM: [docs/
 hx2/
 ├── README.md
 ├── LICENSE              MIT
-├── platformio.ini       firmware build (ESP32-S3); sources in firmware/
+├── platformio.ini       firmware build (ESP-IDF, ESP32-S3), one env per display
+├── sdkconfig.defaults   ESP-IDF settings shared by all envs
 ├── docs/
 │   ├── measurement.md   method, math, Hz comparison, error budget
 │   ├── mcu.md           ESP32-S3: PoC dev board, module on the PCB, pins
@@ -110,7 +112,7 @@ hx2/
 │   ├── bom.md           parts list, cheap/local options, donor scales
 │   ├── risks.md         assumptions & design risks, with validation tests
 │   └── img/             probe renders
-├── firmware/            src/ + include/ (Arduino-ESP32 core)
+├── firmware/            main/ (app) + components/ (drivers, BLE link), ESP-IDF
 ├── hardware/            wiring, schematic, later the custom PCB
 ├── cad/                 probe fixture models + geometry parameters
 └── tools/
@@ -119,9 +121,10 @@ hx2/
 
 ## Roadmap
 
-- [x] **v0: design.** Method, MCU choice, BOM, risks, firmware (builds, untested), probe v1 model
-- [ ] **v0.1: bench electronics.** two ESP32-S3 dev boards, each with one HX711 and an OLED, linked over BLE; raw counts,
-      check noise and drift with the load cells clamped to a desk
+- [x] **v0: design.** Method, MCU choice, BOM, risks, firmware, probe v1 model
+- [ ] **v0.1: bench electronics.** two ESP32-S3 dev boards, each with one HX711 and an OLED, linked over BLE
+      (done: ESP-IDF firmware, link, tare, display). Still to do: noise and drift with the load cells clamped
+      to a desk, battery current
 - [ ] **v0.2: calibration rig.** A belt over a bearing with hanging masses (known tension).
       Prove that force-to-tension works and measure the stretch and bending corrections
 - [ ] **v0.3: first probe.** Print and assemble probe v1 from [cad/](cad/) (fixed geometry, bearing posts, nose on the cell). Repeatability

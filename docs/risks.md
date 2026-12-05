@@ -106,8 +106,8 @@ all unspecified, and replacements won't be identical.
 - Calibration with a weight (counts → N) is easy to get wrong: wrong orientation, or a
   cable tugging on the probe. Do tare and calibration in the same pose.
 - Flash wear isn't a concern (calibration saves are rare).
-- Storage has to survive firmware updates. The firmware keeps a versioned struct with CRC
-  (`firmware/src/storage.*`).
+- Storage has to survive firmware updates. The firmware keeps one versioned record in NVS
+  (`firmware/components/settings`); a record with another version is ignored, not misread.
 
 ## 9. Things this design assumes and you should confirm
 

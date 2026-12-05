@@ -1,0 +1,25 @@
+idf_component_register(
+    SRCS
+        "app_main.cpp"
+        "app.cpp"
+        "button.cpp"
+        "console.cpp"
+        "events.cpp"
+        "output.cpp"
+        "sensor.cpp"
+        "ui.cpp"
+    INCLUDE_DIRS "."
+    REQUIRES
+        display
+        hx711
+        peerlink
+        power
+        probe
+        settings
+    PRIV_REQUIRES
+        console
+        esp_driver_gpio
+        esp_driver_tsens
+        esp_pm
+        esp_timer
+)

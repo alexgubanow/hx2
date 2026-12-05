@@ -11,7 +11,7 @@
 
 | Need | ESP32-S3 module |
 |---|---|
-| **Same firmware as the PoC** | Arduino-ESP32 core, same pins and build as the dev boards |
+| **Same firmware as the PoC** | ESP-IDF, same pins and build as the dev boards |
 | **No RF or flash design** | The module has the flash, crystal, RF matching and antenna, all pre-certified. The PCB only adds power, USB and connectors |
 | **USB** | Native USB (GPIO19/20) for flashing and the serial console. No USB-UART chip and no auto-reset circuit needed |
 | **Headroom** | 2× 240 MHz cores (run at 80 MHz to save power), 512 KB SRAM, ~36 usable GPIO (needs about 10) |
@@ -44,8 +44,8 @@ Follow Espressif's *ESP32-S3-WROOM-1 datasheet* reference schematic:
 
 ## Pins (PoC and PCB)
 
-From [`firmware/include/config.h`](../firmware/include/config.h). All exist on the DevKitC-1, S3-Zero, S3 Super Mini
-and the modules.
+Defaults from [`firmware/main/Kconfig.projbuild`](../firmware/main/Kconfig.projbuild) (menu "HX2", changeable
+per build). All exist on the DevKitC-1, S3-Zero, S3 Super Mini and the modules.
 
 | Function | GPIO |
 |---|---|
@@ -69,15 +69,14 @@ Avoid the strapping pins (0, 3, 45, 46), USB (19, 20), flash/PSRAM (26..37) and 
 
 ## HX711 timing
 
-Each HX711 runs on its own oscillator at about 10 SPS and has its **own SCK pin**
-(4 GPIO total). The firmware polls both and reads whichever is ready, so A and
-B are both updated within one ~100 ms conversion period. Each read is 25 SCK
-pulses, about 50 µs, with interrupts masked (a FreeRTOS critical section; `noInterrupts()`
-isn't reliable on ESP32). If SCK stays high for more than 60 µs, the HX711
-powers down. Use **10 SPS** mode (RATE pin low): much lower noise than 80 SPS,
-and it rejects 50/60 Hz mains.
+Each board has one HX711, running on its own oscillator at about 10 SPS. DOUT going low (data
+ready) is an interrupt and a light-sleep wake source, so the chip sleeps between conversions and the
+sensor task reads each one as it arrives. Each read is 25 SCK pulses, about 50 µs, inside a FreeRTOS
+critical section: if SCK stays high for more than 60 µs, the HX711 powers down. Use **10 SPS** mode
+(RATE pin low): much lower noise than 80 SPS, and it rejects 50/60 Hz mains.
 
-Keep the firmware on the plain Arduino API (no second core, no RTOS tasks) unless there is a real need.
+The firmware is ESP-IDF with FreeRTOS tasks, event-driven so the chip can light-sleep between
+events. CPU0 is left to BLE; everything else runs on CPU1. See [firmware/README.md](../firmware/README.md).
 
 ## PCB analog notes
 

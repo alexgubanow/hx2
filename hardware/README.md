@@ -32,7 +32,7 @@ the firmware then frames bytes by clock count alone, so keep the SPI wires short
 check that yours is set to 4-wire SPI.
 
 Whether a board's probe is belt **A** or **B** is a setting, not wiring: `chan a` or `chan b` in
-the serial console, then `save` (see [firmware/README.md](../firmware/README.md#two-boards-radio-link)).
+the serial console, then `save` (see [firmware/README.md](../firmware/README.md#two-boards-ble-link)).
 
 GPIO1, 2 and 4..13 are free on the DevKitC-1, S3-Zero and S3 Super Mini. Don't use the strapping pins
 (0, 3, 45, 46), USB (19/20), the flash/PSRAM pins (26..37) or UART0 (43/44).
@@ -42,7 +42,7 @@ colors, but check your cell, because some swap A+/A− and that just flips the
 sign). If tension reads negative, swap A+/A−. `cal` also handles the sign
 automatically.
 
-Pins are defined in [`firmware/include/config.h`](../firmware/include/config.h).
+Pins are set in [`firmware/main/Kconfig.projbuild`](../firmware/main/Kconfig.projbuild) (menu "HX2").
 
 "A" and "B" are the two **probes** (belts), each with its own HX711 board and ESP32-S3. On every HX711
 the firmware reads only **input channel A** (pins A+/A−, gain 128). Input B is unused.

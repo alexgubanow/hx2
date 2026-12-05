@@ -1,45 +1,92 @@
 # firmware/
 
-PlatformIO + the Arduino-ESP32 core, targeting any ESP32-S3 board (DevKitC-1, S3-Zero,
-S3 Super Mini). `platformio.ini` is in the repo root and the sources are here, so open the repo
-folder in VS Code and use the PlatformIO toolbar, or run `pio` from the root.
+ESP-IDF 6.1 on the ESP32-S3, built with PlatformIO (`framework = espidf`). `platformio.ini` is in
+the repo root, so open the repo folder in VS Code and use the PlatformIO toolbar, or run `pio` from
+the root. The first build downloads ESP-IDF and its tools (several minutes).
+
+## Build and flash
 
 The display is chosen at build time, one env each:
 
-| Env | Display |
-|---|---|
-| `oled091_i2c` | 0.91" SSD1306 128×32, I²C |
-| `oled096_i2c` | 0.96" SSD1306 128×64, I²C |
-| `oled13_spi` | 1.3" SH1106 128×64, 4-wire SPI |
+| Env | Display | PoC board |
+|---|---|---|
+| `oled091_i2c` | 0.91" SSD1306 128×32, I²C | COM6 |
+| `oled096_i2c` | 0.96" SSD1306 128×64, I²C | (none) |
+| `oled13_spi` | 1.3" SH1106 128×64, 4-wire SPI, CS tied to GND | COM7 |
 
 ```
-pio run -e oled091_i2c -t upload    # use the board's native "USB" port
-pio device monitor
+pio run -e oled091_i2c -t upload     # board's native USB port
+pio device monitor -e oled091_i2c
 ```
 
-With two boards plugged in, give the port: `--upload-port COMx` (or `upload_port` in the env).
-`pio device list` shows both as `303A:1001`, with the board's MAC as the serial number.
+The COM ports of the two PoC boards are set in `platformio.ini` (Windows keeps one COM number per
+board). `pio device list` shows each board as `303A:1001` with its MAC as the serial number.
 
-**ESP32-S3 serial:** the console is on the chip's own USB (`ARDUINO_USB_CDC_ON_BOOT=1`).
-On a DevKitC-1 that is the port marked **USB**, not **UART**. If upload doesn't start (or a
-crashing firmware keeps rebooting), hold BOOT, tap RST, release BOOT.
-
-**First-time setup:** the project pins esptool 4.8.1 (4.5 leaves the board in download mode after
-upload on Windows), which needs one extra Python module in PlatformIO's environment:
-`~/.platformio/penv/Scripts/python -m pip install intelhex`. If your board only has a USB-UART bridge, remove the two
-`ARDUINO_USB_*` flags in `[env]`.
-
-Pins are in `include/config.h` (wiring in [hardware/README.md](../hardware/README.md)).
+**Configuration:**
 
 | File | What |
 |---|---|
-| `include/config.h` | pins (one HX711 per board), filter and stability constants, default fixture geometry |
-| `src/hx711.*` | minimal non-blocking HX711 driver (interrupt-safe bit-bang) |
-| `src/channel.*` | one probe: moving window, tare, calibration, force → tension |
-| `src/storage.*` | versioned, CRC-checked calibration in flash |
-| `src/radio.*` | BLE link (NimBLE): share probe readings and tare between two boards |
-| `src/display.*` | OLED: A / B / Δ, layout for 128×64 and 128×32 |
-| `src/main.cpp` | loop, button, serial console |
+| `sdkconfig.defaults` (repo root) | shared: flash size, power management, BLE controller, console |
+| `firmware/sdkconfig/<env>.defaults` | the display choice for that env |
+| `firmware/main/Kconfig.projbuild` | the project's options: display, pins, link group (`pio run -e <env> -t menuconfig`, menu "HX2") |
+| `firmware/main/config.hpp` | application constants: filter, timings, task priorities, CPU clock |
+
+The build generates `sdkconfig.<env>` in the repo root from these (ignored by git). **After editing
+a `.defaults` file, delete the generated `sdkconfig.<env>`**, or the change is not picked up.
+u8g2 comes from the ESP-IDF component manager (`firmware/components/display/idf_component.yml`),
+pinned in `dependencies.lock` and downloaded to `managed_components/`.
+
+**Recovery:** if upload doesn't start, or a crashing firmware keeps rebooting, hold BOOT, tap RST,
+release BOOT, then upload.
+
+## Layout
+
+Hardware drivers and pure logic are components with no knowledge of the app; `main/` wires them
+together.
+
+| Path | What |
+|---|---|
+| `components/hx711` | HX711 driver: data-ready interrupt (also a light-sleep wake source), 25-pulse read |
+| `components/probe` | one probe, no hardware: moving window, stability, calibration, fixture math |
+| `components/settings` | belt letter and calibration in NVS, one versioned record |
+| `components/power` | dynamic frequency scaling and automatic light sleep |
+| `components/display` | u8g2 on the ESP-IDF I²C / SPI master drivers; sends a frame only when it changed |
+| `components/peerlink` | BLE link to the other board (NimBLE): discovery, connection, readings and tare |
+| `main/app.*` | the application task: all state, events, captures, screen |
+| `main/events.*` | the app task's event queue |
+| `main/sensor.*` | sensor task: HX711 interrupt → sample event |
+| `main/button.*` | button: interrupt, then a 20 ms poll while pressed; short and long press events |
+| `main/console.*` | serial console commands (esp_console REPL) |
+| `main/output.*` | non-blocking console output (see below) |
+| `main/ui.*` | screen layout |
+| `main/app_main.cpp` | start-up: wires the components together |
+
+## Architecture
+
+Event-driven: every task sleeps until something happens, so the chip can drop into light sleep
+whenever nothing is pending.
+
+```
+HX711 DOUT ─irq─► sensor task ──┐
+button ─────irq─► button poll ──┤
+BLE (NimBLE host task) ─────────┼─► event queue ─► app task ─► screen, BLE publish, console text
+console REPL task ──────────────┘    (commands)
+```
+
+- **One owner for all state:** the app task. The others only post events, so nothing needs a lock.
+  Console commands wait for the app task's answer.
+- **Cores:** CPU0 runs only the BLE controller and the NimBLE host. Everything else runs on
+  CPU1 and is set up from CPU1, so that the drivers' interrupts (console, I²C/SPI, GPIO) are
+  allocated there as well. With the USB console's interrupt on CPU0, the BLE controller's
+  interrupt starved that core during scanning until the interrupt watchdog reset the chip
+  (ESP-IDF 6.1.1).
+- **Console output never blocks:** with no terminal reading the USB port, each write to it waits up
+  to 50 ms. So logs and command output go into a RAM ring buffer that a low-priority task drains;
+  if it is full, text is dropped (`show` prints the count), not waited for.
+- **Power:** CPU at 80 MHz when busy, 40 MHz idle, light sleep when every task is blocked. Wake
+  sources: HX711 data ready (~10 times a second), the button, timers and the BLE controller. While a
+  USB host is connected the chip stays out of light sleep, so the console keeps working; on battery
+  it sleeps. See [docs/power.md](../docs/power.md).
 
 ## Display
 
@@ -50,26 +97,30 @@ B   15.61 N  =
 Δ   -0.79    -5%    Δ = A − B, % of the mean
 ```
 
-The 0.91" 128×32 panel shows the same three rows in a smaller font.
-A **lower-case label** (`a`, `b`) means that value comes from the other board over the radio.
+The 0.91" 128×32 panel shows the same three rows in a smaller font. A **lower-case label** (`a`,
+`b`) means that value comes from the other board. `-- no hx --` means this board's HX711 isn't
+answering; `-- no peer` means no reading from the other board in the last 0.5 s.
 
-## Two boards (radio link)
+## Two boards (BLE link)
 
-Each board has one probe (HX711 on GPIO4/5) and gets the other belt from its peer over **BLE**
-(no phone, no pairing): the boards find each other
-by advertising, the one with the lower BLE address connects, and the radio then only wakes for
-connection events every 50–100 ms. Linking takes a second or two after power-up.
+Each board has one probe (HX711 on GPIO4/5) and gets the other belt from its peer over BLE (no
+phone, no pairing). Both advertise and scan; the board with the lower BLE address connects. The
+link forms about a second after power-up.
 
-- **Set each board's belt once:** `chan a` on one board, `chan b` on the other, then `save`.
-  A fresh board defaults to A.
-- Both screens show A, B and Δ. Each board calibrates its own probe (`cal`, `save` on that board).
+- **Set each board's belt once:** `chan a` on one board, `chan b` on the other, then `save`. A fresh
+  board defaults to A.
+- Each board calibrates its own probe (`cal`, `save` on that board).
 - **Tare** (button or `tare`) zeroes both boards at once.
-- If no packet arrives for 0.5 s, that channel shows `-- no hx --`.
-- Boards only listen to the same `LINK_GROUP` (config.h). Give a second HX2 pair a different
-  group. `show` prints the radio state and the board's MAC.
+- Boards only link within the same link group (Kconfig, default 0). Give a second HX2 pair nearby a
+  different group.
 - If both boards are set to the same belt, each shows only its own and the other row stays empty.
 
-## Serial console (115200)
+Radio timing (`components/peerlink`): TX power −24 dBm (the boards are under a metre apart).
+Connected, the radio wakes every 100 ms for a connection event and the controller sleeps in
+between. Unlinked, the boards search fast for 30 s (link within ~1 s), then slowly (link within
+~10 s) until the peer is back.
+
+## Serial console
 
 ```
 chan a                this board's probe measures belt A (b for B); then save
@@ -77,18 +128,21 @@ tare [a|b]            zero both belts, or just one, on whichever board has it (p
 cal 200               200 g resting on this probe's nose (probe upside down, nose up)
 rig 9.81              this probe clamped on the rig belt, 1 kg hanging
 fix 80 2.5            this probe's geometry s=80 mm, d=2.5 mm
-show | save | load    save stores the belt letter and the calibration
+show                  calibration, live values, link, chip temperature, dropped console text
+save | load           store / reload the belt letter and the calibration
 stream                toggle CSV (ms,raw,TA,TB) for creep/noise logging
+pm                    power-management locks (what keeps the chip awake)
 help
 ```
 
 Button: **short press = tare**, **long press = hold** (freeze the display).
 
 **Power-up tare:** like a kitchen scale, each board zeroes its probe at boot, so start with the
-probes unloaded. The saved zero offset is only used if the HX711 doesn't answer in time.
-`save` stores the calibration (counts/N, geometry, `k`) for the next boot.
+probes unloaded. If the HX711 doesn't answer within 1.5 s, the saved offset stays.
 
 ## Status
 
-Builds with PlatformIO for the ESP32-S3. **Not validated on hardware yet:** no noise, drift or
-calibration data so far.
+Runs on the two PoC boards (ESP32-S3 Super Mini): BLE link, tare across boards, hold, console.
+Soak-tested for several minutes with repeated link drops. Chip temperature 44–47 °C (the earlier
+Arduino firmware ran at 62–67 °C). **Not yet measured:** battery current, noise and drift,
+calibration.
