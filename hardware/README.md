@@ -19,7 +19,9 @@ SDA → GPIO8      SCL → GPIO9      VCC → 3V3      GND → GND
 ```
 
 Whether a board's probe is belt **A** or **B** is a setting, not wiring: `chan a` or `chan b` in
-the serial console, then `save` (see [firmware/README.md](../firmware/README.md#two-boards-ble-link)).
+the serial console (or Setup on the phone page), then `save` (see
+[firmware/README.md](../firmware/README.md#two-boards-ble-link)). The firmware reads only HX711
+**input channel A** (A+/A−, gain 128); input B is unused.
 
 GPIO1, 2 and 4..13 are free on the DevKitC-1, S3-Zero and S3 Super Mini. Don't use the strapping pins
 (0, 3, 45, 46), USB (19/20), the flash/PSRAM pins (26..37) or UART0 (43/44).
@@ -30,9 +32,6 @@ sign). If tension reads negative, swap A+/A−. `cal` also handles the sign
 automatically.
 
 Pins are set in [`firmware/main/Kconfig.projbuild`](../firmware/main/Kconfig.projbuild) (menu "HX2").
-
-"A" and "B" are the two **probes** (belts), each with its own HX711 board and ESP32-S3. On every HX711
-the firmware reads only **input channel A** (pins A+/A−, gain 128). Input B is unused.
 
 ### Half-bridge cells (3 wires)
 
@@ -58,8 +57,8 @@ cell S  (signal) ────────────── HX711 A+
 ## Notes
 
 - Run the HX711s from 3.3 V (same logic level as the MCU). Put 10 µF + 100 nF at each module.
-- **Decided:** each HX711 sits **inside its probe head**, a few cm from the load cell.
-  The cable to the main unit carries only VCC, GND, DOUT, SCK (GX12/JST connector).
+- Each HX711 sits **inside its probe head**, a few cm from the load cell. The cable to the
+  board carries only VCC, GND, DOUT, SCK (GX12/JST connector).
   Put 10 µF + 100 nF at the HX711 end of the cable. Keep cables ≤1 m, because SCK pulses are
   ~1 µs and long cables round them off.
 - PCB notes (ESP32-S3 module, hand assembly, analog layout) are in [docs/mcu.md](../docs/mcu.md);

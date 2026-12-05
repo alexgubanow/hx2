@@ -69,12 +69,4 @@ bool Hx711::read(int32_t& out) {
     return ready;
 }
 
-void Hx711::power_down() {
-    gpio_set_level(cfg_.sck, 0);
-    gpio_set_level(cfg_.sck, 1);
-    esp_rom_delay_us(70);
-}
-
-void Hx711::power_up() { gpio_set_level(cfg_.sck, 0); }
-
 }  // namespace hx711

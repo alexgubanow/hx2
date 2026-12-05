@@ -85,7 +85,7 @@ have no buttons. Each probe is calibrated on its own board, and the calibration 
 Full derivation, error budget, and how to compare with the Hz/pluck method:
 [docs/measurement.md](docs/measurement.md).
 
-## Hardware (proposed)
+## Hardware
 
 | Part | Choice | Notes |
 |---|---|---|
@@ -96,7 +96,7 @@ Full derivation, error budget, and how to compare with the Hz/pluck method:
 | Display | OLED: 0.91" 128×32 SSD1306, I²C | white or green, no e-ink (too slow for live adjusting) |
 | Probe | printed frame, 2× posts of 3× MR105ZZ bearings, printed nose sleeve on the cell | model, parameters and assembly in [cad/](cad/) |
 
-![HX2 probe v1 (draft)](docs/img/hx2-probe-v1.png)
+![HX2 probe v1](docs/img/hx2-probe-v1.png)
 
 Rough cost: **≈ $20–35** for the electronics plus printed parts. BOM: [docs/bom.md](docs/bom.md).
 
@@ -117,7 +117,7 @@ hx2/
 │   ├── risks.md         assumptions & design risks, with validation tests
 │   └── img/             probe renders
 ├── firmware/            main/ (app) + components/ (drivers, BLE), ESP-IDF
-├── hardware/            wiring, schematic, later the custom PCB
+├── hardware/            wiring, later the custom PCB
 ├── cad/                 probe fixture models + geometry parameters
 └── tools/
     └── tension.py       Hz <-> N and force <-> tension calculator

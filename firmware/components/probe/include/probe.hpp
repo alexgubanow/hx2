@@ -38,7 +38,6 @@ public:
 
     bool    online(uint32_t now_ms) const;
     bool    stable(uint32_t now_ms) const;
-    int32_t last_raw() const { return last_raw_; }
     int32_t raw_mean() const;
     float   force_n() const;     // filtered nose force, magnitude (>= 0)
     float   tension_n() const;   // filtered belt tension, magnitude (>= 0)
@@ -53,7 +52,6 @@ private:
     int32_t  buf_[kMaxWindow] = {};
     uint8_t  count_ = 0;
     uint8_t  head_ = 0;
-    int32_t  last_raw_ = 0;
     uint32_t last_ms_ = 0;
 };
 

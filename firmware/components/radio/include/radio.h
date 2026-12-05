@@ -89,7 +89,6 @@ void radio_peer_send_target(float min_n, float max_n);
 bool radio_peer_linked(void);
 
 /* Phone app */
-bool radio_app_connected(void);
 void radio_app_publish(const radio_live_t *live);
 void radio_app_reply(uint32_t token, bool ok);
 void radio_app_set_status(const char *text);   /* up to RADIO_STATUS_MAX - 1 bytes */

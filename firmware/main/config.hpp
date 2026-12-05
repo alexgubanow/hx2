@@ -1,6 +1,5 @@
 #pragma once
-// Application constants. Board-specific choices (display, pins, link group) are in
-// Kconfig (Kconfig.projbuild), everything else is here.
+// Application constants. Pins and the link group are in Kconfig (Kconfig.projbuild).
 
 #include <cstdint>
 #include "probe.hpp"

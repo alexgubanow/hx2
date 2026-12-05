@@ -272,7 +272,6 @@ function parseLive(dv) {
 }
 
 function onLive(dv) {
-  const first = !live;
   live = parseLive(dv);
   if (!live) return toast("Board firmware speaks another protocol version", true);
   render();

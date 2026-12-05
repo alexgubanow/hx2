@@ -1,6 +1,5 @@
-# Settings shared by every board. The display is chosen per PlatformIO env in
-# firmware/sdkconfig/<env>.defaults. After editing either, delete the generated
-# sdkconfig.<env> so the build picks the change up.
+# ESP-IDF settings. After editing, delete the generated sdkconfig.hx2 so the build
+# picks the change up.
 
 # Flash: the S3 Super Mini boards have 4 MB
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
@@ -16,7 +15,7 @@ CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
 # Stay awake while a USB host is attached, so the console keeps working
 CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION=y
 
-# BLE: NimBLE host (timing and TX power are set in firmware/components/peerlink)
+# BLE: NimBLE host (timing and TX power are set in firmware/components/radio)
 CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
 # Controller modem sleep between radio events. Its sleep clock is the main crystal, kept

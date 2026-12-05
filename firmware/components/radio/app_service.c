@@ -234,13 +234,6 @@ void app_service_detach(uint16_t conn) {
 
 /* ---- from the app task ------------------------------------------------------------- */
 
-bool radio_app_connected(void) {
-    taskENTER_CRITICAL(&s_lock);
-    const bool connected = s_phone != BLE_HS_CONN_HANDLE_NONE;
-    taskEXIT_CRITICAL(&s_lock);
-    return connected;
-}
-
 static void notify(uint16_t conn, uint16_t attr, const void *data, size_t len) {
     struct os_mbuf *om = ble_hs_mbuf_from_flat(data, len);
     if (om) ble_gatts_notify_custom(conn, attr, om);   /* takes the mbuf, also on failure */

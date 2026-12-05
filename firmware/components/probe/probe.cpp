@@ -23,7 +23,6 @@ Probe::Probe(const Params& params) : params_(params) {
 }
 
 void Probe::add(int32_t raw, uint32_t now_ms) {
-    last_raw_ = raw;
     last_ms_ = now_ms;
     buf_[head_] = raw;
     head_ = static_cast<uint8_t>((head_ + 1) % params_.window);

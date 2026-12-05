@@ -110,7 +110,7 @@ tension.
 default), `target <min> <max>` in N, or `target <N>` for N ±3 %. The presets are the Voron rule, 110 Hz
 plucked over 150 mm (105–115 Hz). Setting it on
 either board sets and saves it on both. Presets and the ±20 % fine zone are in
-`main/config.hpp`. Where the preset values come from (Gates' tensioning tables):
+`main/config.hpp`. Where the values come from:
 [docs/measurement.md](../docs/measurement.md#target-tension).
 
 ## Two boards (BLE link)
@@ -127,23 +127,18 @@ link forms about a second after power-up.
   different group.
 - If both boards are set to the same belt, each shows only its own and the other row stays empty.
 
-Radio timing (`components/radio`): TX power −24 dBm (the boards are under a metre apart).
-Connected, the radio wakes every 100 ms for a connection event and the controller sleeps in
-between. Unlinked, the boards search fast for 30 s (link within ~1 s), then slowly (link within
-~10 s) until the peer is back. Linked, each board advertises every 417.5 ms for the phone.
+Radio timing and TX power, and why: [docs/power.md](../docs/power.md#what-the-firmware-does-for-battery-life).
 
 ## Phone
 
-[app/index.html](../app/index.html) is the controller: there are no buttons on the boards. It connects
-to either board (named `HX2 A` / `HX2 B` in the device list; the page then shows its BLE address), shows both belts with the same bars as the OLED, and
-sends tare, hold, target, belt letter, calibration and save. The board it is connected to passes
-tare and target on to the other board, as the console does. One phone per board at a time: a new
-connection replaces the old one (a reloaded page, or a phone that kept the old link open).
+[app/index.html](../app/index.html) is the controller: there are no buttons on the boards. It
+connects to either board (`HX2 A` / `HX2 B`), shows both belts with the same bars as the OLED, and
+sends the same commands as the console. One phone per board at a time: a new connection replaces
+the old one (a reloaded page, or a phone that kept the old link open). There is no pairing:
+anything within BLE range (a few metres at −24 dBm) can connect.
 
-The service is in `components/radio/app_service.c`; its header comment is the protocol (live
-readings as notifications, binary commands answered by a notification, a status text that is the
-`show` output). There is no pairing: anything within BLE range (a few metres at −24 dBm) can
-connect. How to open the page: [app/README.md](../app/README.md).
+The protocol is the header comment of `components/radio/app_service.c`. How to open the page:
+[app/README.md](../app/README.md).
 
 ## Serial console
 

@@ -13,8 +13,8 @@ __pycache__/
 # third-party vendor models (licence unknown) - download yourself, see cad/README.md
 cad/parts/
 
-# ESP-IDF: generated per-env config (the sources are sdkconfig.defaults and
-# firmware/sdkconfig/*.defaults) and downloaded components (pinned in dependencies.lock)
+# ESP-IDF: generated config (the source is sdkconfig.defaults) and downloaded
+# components (pinned in dependencies.lock)
 /sdkconfig.*
 !/sdkconfig.defaults
 managed_components/

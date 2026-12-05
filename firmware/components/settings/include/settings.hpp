@@ -1,7 +1,7 @@
 #pragma once
 // Persistent per-board settings in NVS: which belt this board's probe measures, that
-// probe's calibration, and the target tension the display is centred on. Stored under one versioned record, so a firmware with a
-// different layout ignores old data instead of misreading it.
+// probe's calibration, and the target tension range. Stored as one versioned record, so a
+// firmware with a different layout ignores old data instead of misreading it.
 
 #include "esp_err.h"
 #include "probe.hpp"

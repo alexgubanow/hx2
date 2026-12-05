@@ -1,4 +1,4 @@
-# BOM (v0, first draft)
+# BOM
 
 Prices are rough single-unit guides (AliExpress / local electronics shops, 2026).
 Verify locally.
@@ -7,15 +7,11 @@ Verify locally.
 
 | Qty | Part | Source | Price | Notes |
 |---|---|---|---|---|
-| 1 | ESP32-S3 dev board | own stock | — | use the native **USB** port for flashing and the serial console |
+| 2 | ESP32-S3 dev board | own stock | — | use the native **USB** port for flashing and the serial console |
 | 2 (+1 spare) | HX711 module, ~20×16 mm, pins VCC/GND/DT/SCK | [rcl.lt ABA04](https://rcl.lt/products/aba04-svorio-jutiklio-modulis-hx711) | 2.20 € ea (1.96 € @4+) | **module only, no load cell** |
 | 2 | Load cell, **salvaged from digital spoon scales** | own stock | — | capacity and output unknown, see checks below |
-| 1 | 0.91" 128×32 OLED, SSD1306, 4-pin I²C | own stock | — | |
+| 2 | 0.91" 128×32 OLED, SSD1306, 4-pin I²C | own stock | — | |
 | 1 | breadboard, jumpers, 2×20 headers | own stock | — | |
-
-**HX711 placement:** one HX711 board **inside each probe head**, right at the
-load cell. Only digital lines (VCC, GND, DT, SCK) run down the cable, so the
-µV-level bridge signal never leaves the probe.
 
 **Check on each spoon-scale cell before building around it:**
 - **Full bridge (4 wires) or half bridge (3 wires)?** The HX711 needs a full bridge. A 3-wire half
@@ -40,9 +36,9 @@ load cell. Only digital lines (VCC, GND, DT, SCK) run down the cable, so the
 | 2 | 2 | Load cell | 1 kg aluminium bar cell, ~80×12.7×12.7 mm, 4-wire | $1–3 ea | often sold as a kit with an HX711 |
 | 3 | 2 | ADC | HX711 module (green or purple) | $0.5–1.5 ea | check the RATE pin is at 10 SPS |
 | 4 | 2 | Display | OLED, **white or green**: 0.91" SSD1306 128×32 I²C | $1–3 | one per board; the only display the firmware supports |
-| 6 | 2 | Probe connector | GX12 4-pin aviation pair **or** JST-XH 4-pin | $0.5–1.5 | makes probes replaceable |
-| 7 | — | Wire | 4-core shielded or twisted cable, 0.5–1 m per probe | $1 | shield to GND at the HX711 end |
-| 8 | — | Misc | perfboard, headers, heat-shrink | $1 | |
+| 5 | 2 | Probe connector | GX12 4-pin aviation pair **or** JST-XH 4-pin | $0.5–1.5 | makes probes replaceable |
+| 6 | — | Wire | 4-core shielded or twisted cable, 0.5–1 m per probe | $1 | shield to GND at the HX711 end |
+| 7 | — | Misc | perfboard, headers, heat-shrink | $1 | |
 
 **Electronics total: about $15–28** (two boards, each with its own display). No buttons: tare, hold and
 setup are on the phone page ([app/](../app/)).

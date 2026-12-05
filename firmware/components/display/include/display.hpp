@@ -22,7 +22,6 @@ public:
     esp_err_t init(const Config& cfg);
     u8g2_t* u8g2() { return &u8g2_; }
     void flush();
-    void power_save(bool on);
 
 private:
     u8g2_t  u8g2_{};

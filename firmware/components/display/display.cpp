@@ -17,7 +17,6 @@ constexpr int kI2cTimeoutMs = 50;
 
 // u8g2's callbacks carry no user pointer, so the bus state is file-global (one display).
 struct Bus {
-    Config cfg{};
     i2c_master_bus_handle_t i2c_bus = nullptr;
     i2c_master_dev_handle_t i2c_dev = nullptr;
     uint8_t buf[256];   // one u8g2 I2C transfer (u8g2 sends at most ~32 bytes at a time)
@@ -80,7 +79,6 @@ esp_err_t init_i2c(const Config& cfg) {
 }  // namespace
 
 esp_err_t Display::init(const Config& cfg) {
-    bus.cfg = cfg;
     ESP_RETURN_ON_ERROR(init_i2c(cfg), TAG, "I2C");
     u8g2_Setup_ssd1306_i2c_128x32_univision_f(&u8g2_, U8G2_R0, i2c_byte_cb, gpio_delay_cb);
     u8g2_InitDisplay(&u8g2_);
@@ -98,7 +96,5 @@ void Display::flush() {
     std::memcpy(last_, fb, n);
     sent_ = true;
 }
-
-void Display::power_save(bool on) { u8g2_SetPowerSave(&u8g2_, on ? 1 : 0); }
 
 }  // namespace display

@@ -28,9 +28,6 @@ public:
     // Returns false if DOUT wasn't low (no conversion ready).
     bool read(int32_t& out);
 
-    void power_down();   // SCK high for > 60 us; also switches off the bridge excitation
-    void power_up();     // SCK low; the chip restarts on channel A, gain 128
-
 private:
     static void on_ready(void* arg);
 

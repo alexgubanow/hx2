@@ -5,16 +5,13 @@ test to run **before** committing to a design.
 
 ## 1. Fixture repeatability (highest risk)
 
-The reading is only as good as how repeatably the probe sits on the belt.
-Placement position, tilt, belt not perpendicular to the anvils, the hard stop
-not fully seated, and grip force leaking into the load cell all change `F`.
+The reading is only as good as how repeatably the probe sits on the belt: position, tilt, the
+belt not square to the posts, and a hand pressing on the probe all change `F`.
 
 - `d` is the critical dimension: 0.1 mm off gives 4 % off (see [measurement.md](measurement.md)).
-- **The grip force must go into the frame and the hard stop, never through the load cell.**
-  The plunger should reach a mechanical stop so that squeezing harder changes nothing.
-  *Probe v1:* there is no grip or plunger stroke. `d` is fixed by the frame (bearing posts and the
-  nose on the cell), so the risk moves to how well the belt seats against the posts and the nose,
-  and to print tolerances on the frame.
+  In probe v1 it is fixed by the frame, so it depends on print tolerances and on how well the
+  belt seats against the posts and the nose.
+- Holding force must go into the frame, never through the load cell.
 - **Test:** clamp, read, unclamp, repeat 10× on the same span. Target spread < 2 %.
   Try different people and slightly different positions.
 
@@ -25,8 +22,8 @@ not fully seated, and grip force leaking into the load cell all change `F`.
 - **Clearance:** the anvils go on one face of the belt and the plunger on the other. Many printers
   have only a few mm between the belt and an extrusion or panel.
 - **Stacked belts** (Voron-style A over B): the gap between the two belts limits how thick the
-  jaw can be. It's also a chance for a double-decker head that reads A and B at the same spot.
-- **6 mm vs 9 mm:** the jaw must take 9 mm and still center a 6 mm belt.
+  probe's far side can be. It's also a chance for a double-decker head that reads A and B at the same spot.
+- **6 mm vs 9 mm:** the probe must take 9 mm and still center a 6 mm belt.
 - **Test (cheap and needed now):** collect free span, clearance on both faces, belt width
   and stack gap from 4–5 printer models (start with the Trident AWD). Probe v1 assumes a free
   span ≥ 100 mm, about 8.1 mm on the far side of the belt and 24 mm on our side
@@ -56,8 +53,8 @@ worse than an absolute error shared by both.
 
 - **Load cell:** cheap cells creep about 0.05–0.1 % of full scale over minutes. At 200 g on a 1 kg cell
   that's up to ~0.5 % of the reading. Minor.
-- **Printed fixture:** PLA creeps noticeably under constant load. Use PETG/ASA, keep plastic
-  out of the load path where possible, and use metal for the hard stop.
+- **Printed fixture:** PLA creeps noticeably under constant load. Use PETG/ASA, and keep plastic
+  out of the load path where possible.
 - **Belt:** relaxes a little right after deflection.
 - **Mitigation:** read at a **fixed time** after the reading settles (firmware stable flag),
   not "whenever you look". **Test:** log 60 s after clamping (`stream` command) and see how far it drifts.
@@ -71,7 +68,7 @@ worse than an absolute error shared by both.
 - **Tooth side vs smooth side:** an anvil touching the teeth gives a reading that varies with
   tooth phase unless it bridges several teeth.
 - **Mitigation:** end-to-end calibration on a known-tension rig, small `d²/s`, and
-  wide rollers or flat pads on the tooth side.
+  bearings wide enough to bridge several teeth (probe v1).
 - **Test:** on the rig, read at 2–3 values of `d` and 2–3 masses, then fit the model.
 
 ## 7. HX711 noise and drift
@@ -107,7 +104,7 @@ all unspecified, and replacements won't be identical.
   cable tugging on the probe. Do tare and calibration in the same pose.
 - Flash wear isn't a concern (calibration saves are rare).
 - Storage has to survive firmware updates. The firmware keeps one versioned record in NVS
-  (`firmware/components/settings`); a record with another version is ignored, not misread.
+  (`firmware/components/settings`); an unknown version is ignored, not misread.
 
 ## 9. Things this design assumes and you should confirm
 

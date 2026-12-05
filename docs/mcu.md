@@ -39,7 +39,7 @@ Follow Espressif's *ESP32-S3-WROOM-1 datasheet* reference schematic:
 - **USB-C:** D− to GPIO19, D+ to GPIO20, directly. 5.1 k pull-downs on CC1 and CC2, and a USB ESD
   diode array (e.g. USBLC6-2) at the connector.
 - **Antenna keep-out:** put the module's antenna end over the board edge or over a copper-free area
-  on every layer, even if the radio stays off for now.
+  on every layer (the boards link over BLE).
 - **Debug:** not needed. The S3's USB also carries JTAG.
 
 ## Pins (PoC and PCB)
@@ -73,12 +73,8 @@ sensor task reads each one as it arrives. Each read is 25 SCK pulses, about 50 �
 critical section: if SCK stays high for more than 60 µs, the HX711 powers down. Use **10 SPS** mode
 (RATE pin low): much lower noise than 80 SPS, and it rejects 50/60 Hz mains.
 
-The firmware is ESP-IDF with FreeRTOS tasks, event-driven so the chip can light-sleep between
-events. CPU0 is left to BLE; everything else runs on CPU1. See [firmware/README.md](../firmware/README.md).
-
 ## PCB analog notes
 
-- **HX711 placement:** each HX711 sits in its probe head. Only VCC, GND, DOUT and SCK go down the cable.
 - **On the board:** feed the probe connector through a ferrite bead with 10 µF + 100 nF after it,
   so the buck-boost ripple doesn't reach the HX711 excitation. Keep the connectors away from USB,
   the regulator's inductor and the OLED lines.

@@ -120,34 +120,22 @@ int cmd_target(int argc, char** argv) {
     return run(c);
 }
 
-// hold | hold on | hold off
-int cmd_hold(int argc, char** argv) {
-    Command c = cmd(CommandId::Hold);
+// <name> | <name> on | <name> off: value 1, 0, or -1 (toggle)
+int on_off(CommandId id, int argc, char** argv, const char* syntax) {
+    Command c = cmd(id);
     c.value = -1.0f;
     if (argc == 2 && std::strcmp(argv[1], "on") == 0) {
         c.value = 1.0f;
     } else if (argc == 2 && std::strcmp(argv[1], "off") == 0) {
         c.value = 0.0f;
     } else if (argc != 1) {
-        return usage("hold [on|off]");
+        return usage(syntax);
     }
     return run(c);
 }
 
-// calmode | calmode on | calmode off
-int cmd_calmode(int argc, char** argv) {
-    Command c = cmd(CommandId::CalMode);
-    c.value = -1.0f;
-    if (argc == 2 && std::strcmp(argv[1], "on") == 0) {
-        c.value = 1.0f;
-    } else if (argc == 2 && std::strcmp(argv[1], "off") == 0) {
-        c.value = 0.0f;
-    } else if (argc != 1) {
-        return usage("calmode [on|off]");
-    }
-    return run(c);
-}
-
+int cmd_hold(int argc, char** argv)    { return on_off(CommandId::Hold, argc, argv, "hold [on|off]"); }
+int cmd_calmode(int argc, char** argv) { return on_off(CommandId::CalMode, argc, argv, "calmode [on|off]"); }
 int cmd_show(int, char**)   { return run(cmd(CommandId::Show), true); }
 int cmd_save(int, char**)   { return run(cmd(CommandId::Save)); }
 int cmd_load(int, char**)   { return run(cmd(CommandId::Load)); }
@@ -183,7 +171,11 @@ constexpr Entry kCommands[] = {
     {"pm", nullptr, "Power-management locks: who keeps the chip from light sleep", cmd_pm},
 };
 
-esp_err_t setup() {
+}  // namespace
+
+// Call from a task on config::kAppCore: the console driver's interrupt is allocated on the
+// calling core (see config.hpp).
+esp_err_t start() {
     esp_console_repl_t* repl = nullptr;
     esp_console_repl_config_t cfg = ESP_CONSOLE_REPL_CONFIG_DEFAULT();
     cfg.prompt = "hx2> ";
@@ -201,14 +193,6 @@ esp_err_t setup() {
         ESP_RETURN_ON_ERROR(esp_console_cmd_register(&c), TAG, "register %s", e.name);
     }
     return esp_console_start_repl(repl);
-}
-
-}  // namespace
-
-// Call from a task on config::kAppCore: the console driver's interrupt is allocated on the
-// calling core (see config.hpp).
-esp_err_t start() {
-    return setup();
 }
 
 }  // namespace hx2::console

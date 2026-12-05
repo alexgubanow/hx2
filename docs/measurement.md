@@ -2,16 +2,12 @@
 
 ## TL;DR
 
-Use a **self-contained 3-point deflection fixture**: two outer anvils, one
-center plunger, a mechanical hard stop that sets the deflection `d`, and a load
-cell on the plunger. Read force at a fixed deflection and convert it to
-tension in newtons. Report Hz only as a derived "equivalent" for people who
-think in Hz.
+A **3-point deflection fixture**: two outer anvils `s` apart and a center plunger on a load cell
+push the belt in by a fixed deflection `d`. Read the force and convert it to tension in newtons.
+Hz is only a derived "equivalent" for people who think in Hz.
 
-> **Current probe (v1, [cad/](../cad/)):** the same 3-point method with fixed geometry. The two
-> "anvils" are bearing posts (3× MR105ZZ each), and the "plunger" is a nose sleeve on the load
-> cell. The "hard stop" is the frame itself: `d` follows from the frame geometry, with nothing to
-> adjust. The math below doesn't change.
+In probe v1 ([cad/](../cad/)) the anvils are bearing posts, the plunger is a nose sleeve on the
+load cell, and `d` is fixed by the frame geometry, with nothing to adjust.
 
 ## Options considered
 
@@ -114,8 +110,6 @@ Notes:
 - `T ∝ L²·f²`. **A Hz number means nothing without the span it was measured on.**
   10 % error in `L` gives 21 % error in T.
 - Hz also depends on `μ`, so 120 Hz on a 9 mm belt is ~50 % more tension than 120 Hz on 6 mm.
-- *Open question for the Trident AWD:* what span was the 120 Hz measured on, and is it 6 or 9 mm belt?
-  Stock Trident A/B belts are 9 mm.
 
 **How to compare HX2 with Hz in practice**
 
@@ -174,16 +168,16 @@ printers use as "GT2"). All values per span:
 Set your own with `target <min> <max>` (N) or Custom on the page if your printer tests better
 elsewhere.
 
-## Calibration (per channel, stored on device)
+## Calibration (per probe, stored on its board)
 
 Two stages:
 
 1. **Load cell (counts → newtons).** Turn the probe over, tare, put a known mass on the
-   plunger, and run `cal a <grams>`. Good cheap references are coins (a US nickel is 5.000 g)
+   plunger, and run `cal <grams>` on that probe's board (or Calibrate on the phone page). Good cheap references are coins (a US nickel is 5.000 g)
    or water weighed on a kitchen scale.
 2. **Fixture (end-to-end correction `k`).** Calibration rig: a belt span over two
    bearings, one end fixed, with a known mass hanging from the other end (1 kg is about 9.8 N).
-   Clamp the probe on, read T, and set `k = T_known / T_read`. This absorbs `d`
+   Clamp the probe on and run `rig <newtons>`, which sets `k = T_known / T_read`. This absorbs `d`
    tolerance, cell compliance, belt bending and stretch at that span. Repeat at 2–3
    masses to check linearity.
 

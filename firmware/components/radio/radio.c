@@ -39,18 +39,15 @@ typedef struct __attribute__((packed)) {
 /* ---- timing ------------------------------------------------------------------------ */
 
 /* Unlinked, both boards advertise and scan. Every scan window is longer than the longest
- * advertising interval of either phase (plus its 0..10 ms random delay), so any window hears
- * the peer if it is advertising, whichever phase each board is in. Discovery then takes at most
- * one scan interval of the board that connects. (With a window shorter than the advertising
- * interval and periods that are multiples of each other, the window can sit between the
- * peer's adverts for a long time: a 120 ms / 1 s scan against 500 ms adverts took ~30 s.)
+ * advertising interval (plus its 0..10 ms random delay), so any window hears the peer whichever
+ * phase each board is in. (A 120 ms / 1 s scan against 500 ms adverts once took ~30 s to link.)
  *   fast: the first 30 s after boot or link loss, link within ~1 s
  *   slow: after that (peer off or away), link within ~10 s; 3.2 % scan duty
- * Linked, the boards stop scanning. Each keeps advertising every 417.5 ms for the phone, also
- * while one is connected, so a phone can always reconnect (see radio_claim_phone). Not a multiple of the 100 ms connection interval: at 1000 ms every advertising
- * event fell on the same slot of the peer link's connection events, the controller kept
- * deferring it, and a phone took from 15 s to over a minute to find and connect to the board. Connections (peer and phone) wake the radio every 100 ms (the boards publish at
- * the HX711's 10 samples/s) and it modem-sleeps in between (sdkconfig.defaults). */
+ * Linked, the boards stop scanning but keep advertising for the phone, also while one is
+ * connected (see radio_claim_phone). 417.5 ms is deliberately not a multiple of the 100 ms
+ * connection interval: at 1000 ms every advert fell on the peer link's connection event, the
+ * controller kept deferring it, and a phone took up to a minute to connect.
+ * Connections (peer and phone) run at 100 ms, the HX711's 10 samples/s. */
 #define FAST_PHASE_MS    30000
 #define FAST_ADV_ITVL    BLE_GAP_ADV_ITVL_MS(100)
 #define SLOW_ADV_ITVL    BLE_GAP_ADV_ITVL_MS(300)
