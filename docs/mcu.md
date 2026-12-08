@@ -50,7 +50,7 @@ per build). All exist on the DevKitC-1, S3-Zero, S3 Super Mini and the modules.
 | Function | GPIO |
 |---|---|
 | HX711 DOUT / SCK (one probe per board) | 4 / 5 |
-| OLED (0.91" SSD1306, I²C) SDA / SCL | 8 / 9 |
+| OLED (0.91" SSD1306, I²C) SDA / SCL | 7 / 6 |
 | Battery voltage (planned) | 1 (ADC1) |
 
 Avoid the strapping pins (0, 3, 45, 46), USB (19, 20), flash/PSRAM (26..37) and UART0 (43, 44).

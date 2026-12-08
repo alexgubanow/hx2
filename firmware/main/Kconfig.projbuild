@@ -17,10 +17,10 @@ menu "HX2"
             default 5
         config HX2_PIN_I2C_SDA
             int "OLED SDA"
-            default 8
+            default 7
         config HX2_PIN_I2C_SCL
             int "OLED SCL"
-            default 9
+            default 6
     endmenu
 
 endmenu

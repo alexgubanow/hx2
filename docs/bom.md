@@ -61,14 +61,17 @@ setup are on the phone page ([app/](../app/)).
 |---|---|---|
 | 1 | Printed frame | `hx2-probe-v1-frame.stl`. **PETG/ASA/ABS, not PLA** (PLA creeps under steady load) |
 | 1 | Printed nose sleeve | `hx2-probe-v1-nose.stl`, same material |
+| 2 | Printed lids | `hx2-probe-v1-lid-l.stl`, `hx2-probe-v1-lid-r.stl`, same material |
+| 2 | Printed OLED spacers | `hx2-probe-v1-oled-spacer.stl` |
 | — | Fit-test coupon (optional) | `hx2-probe-v1-coupon-posts.stl`, about 2 g. Print it first to check the posts, rib and inserts against your cell |
-| 6 | MR105ZZ bearing (5×10×4) | 3 per post. Wide enough to bridge several GT2 teeth. **Or 4× 625ZZ** (5×16×5, 2 per post) with the `-625-` frame and tubes |
-| 2 | Axle tube, 12 mm long (10 mm for 625ZZ), OD 4.9–5.0 / ID 3.2 | Brass/steel tube (best) or print `hx2-probe-v1-spacer.stl` |
+| 6 | 625ZZ bearing (5×16×5) | 3 per post. Common size in EU shops; bridges several GT2 teeth |
+| 2 | Axle tube, 15 mm long, OD 4.9–5.0 / ID 3.2 | Brass/steel tube (best) or print `hx2-probe-v1-spacer.stl` |
 | 2 | M3×25 countersunk (DIN 7991) | Bearing axles. Self-tap into the frame |
 | 2 | M3×6 countersunk (DIN 7991) | Nose sleeve into the cell's thin-end threads |
 | 2 | M3 heat-set insert, M3×4 (Ø4 hole, 4.6 mm deep) | Roof, holds the cell |
-| 2 | M3 screw, ≈M3×10–12 | Cell thick end into the inserts, from below (the cell sits on the post rib) |
-| 2 | M3×6 self-tapping (or M3 screw into the Ø2.5 pilot) | HX711 board onto its standoffs in the bay |
+| 2 | M3×20 button head (ISO 7380) | Cell thick end into the inserts, from below through the cell plug (heads sit in the plug's Ø6.2 × 1.9 counterbores; the cell sits flat on the roof seat) |
+| 3 | M3×8 button head (ISO 7380) | Lids: both outer-front end-wall pilots and the ESP32 bay post. Thread into the Ø2.5 pilots |
+| 1 | M3×12 button head (ISO 7380) | Left lid through the lid stem and the HX711's back hole into its post (clamps the board) |
 | 1 | Load cell | Spoon-scale cell (PoC), flipped, thin-end step towards the belt |
 | 1 | HX711 module | Inside the probe head |
 | 2 | 1 kΩ resistor, matched (0.1 % / 25 ppm or same reel) | **Only for a 3-wire half-bridge cell**, completes the bridge (see [hardware/README.md](../hardware/README.md)) |
@@ -77,8 +80,9 @@ setup are on the phone page ([app/](../app/)).
 
 | Item | Why |
 |---|---|
-| Known masses | US nickel 5.000 g, or water weighed on a kitchen scale, for stage 1 |
-| Calibration rig | Belt span over two bearings plus 0.5/1/1.5 kg hanging masses, for stage 2. See [measurement.md](measurement.md) |
+| Reference strips | Printed PLA strips, 120 mm, from [tools/strips_gcode.py](../tools/strips_gcode.py). Calibrates the whole probe, see [measurement.md](measurement.md#calibration-per-probe-stored-on-its-board) |
+| Calipers | 0.01 mm, to measure each strip's thickness and width |
+| Known masses (optional) | US nickel 5.000 g, or water weighed on a kitchen scale, to check a load cell |
 
 ## About "spoon scale" donors
 

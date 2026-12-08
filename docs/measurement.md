@@ -63,7 +63,7 @@ dT/T ≈ ds/s − dd/d
 
 - A **0.1 mm** error in `d` (2.5 mm) gives a **4 %** tension error. **`d` is the critical
   dimension.** Fix it mechanically (in probe v1, by the frame geometry, so print accuracy
-  matters) and calibrate the rest out (stage 2, below).
+  matters) and calibrate the rest out (the strip calibration below).
 - A 0.5 mm error in `s` (80 mm) gives 0.6 %. Not critical.
 - Load-cell beam compliance (a 1 kg bar cell deflects roughly 0.1–0.3 mm at full scale) eats into
   `d` in proportion to the force. That is linear, so end-to-end calibration absorbs it.
@@ -84,7 +84,7 @@ What matters is that the two probes **match**. See the swap test in
   little on the printer's span after all. Mitigations: keep `d²/s` small, and
   measure it (read at two different `d` values on the same belt: if T changes, the
   stretch is significant). EA for real belts is **unknown here, so measure it on
-  the calibration rig**.
+  a known-tension rig** if it matters (the strip calibration doesn't need it).
 - **Hz method:** scales strongly with span (next section).
 
 ### Hz method and how to compare
@@ -170,23 +170,71 @@ elsewhere.
 
 ## Calibration (per probe, stored on its board)
 
-Two stages:
+Every printed probe is a little different (cell, frame, nose), so each probe is calibrated as a
+whole assembly with a **printed reference strip**. No weights, no rig, no spare belt.
 
-1. **Load cell (counts → newtons).** Turn the probe over, tare, put a known mass on the
-   plunger, and run `cal <grams>` on that probe's board (or Calibrate on the phone page). Good cheap references are coins (a US nickel is 5.000 g)
-   or water weighed on a kitchen scale.
-2. **Fixture (end-to-end correction `k`).** Calibration rig: a belt span over two
-   bearings, one end fixed, with a known mass hanging from the other end (1 kg is about 9.8 N).
-   Clamp the probe on and run `rig <newtons>`, which sets `k = T_known / T_read`. This absorbs `d`
-   tolerance, cell compliance, belt bending and stretch at that span. Repeat at 2–3
-   masses to check linearity.
+### Reference strips
 
-Stage 1 lets you swap load cells. Stage 2 is what makes the tension values
-correct. For **Δ alone**, stage 1 plus matched probes already gets you most of
-the way.
+A strip 120 mm long, laid across the probe, is bent in three points like a belt: the two bearing
+posts hold it and the nose pushes its middle. Its force on the nose follows from beam theory:
 
-## Measurement protocol (to be validated)
+```
+F = 4 · E · w · t³ · (d + t − t_belt) / s³
+```
 
+- `E`: bending modulus of the printed plastic, from the maker's datasheet (printed test bars, 100 % infill)
+- `w`, `t`: the strip's width and thickness, **measured** at its centre (t counts cubed: 1 % in t is 3 % in F)
+- `s = 80`, `d = 2.5`: probe span and nose deflection for a belt of thickness `t_belt = 1.4`.
+  The bearings and the nose touch opposite faces, so a thicker strip is bent further
+- The spreadsheet shows F as the belt tension that gives the same nose force (F / 0.1248)
+
+Print them with [tools/strips_gcode.py](../tools/strips_gcode.py), which reads your OrcaSlicer
+printer, filament and process profiles and writes one strip per belt width (6 and 9 mm), 100 %
+solid with every line along the strip, labelled as Klipper objects:
+
+```
+python tools/strips_gcode.py --printer "<printer profile>" --filament "<filament profile>" \
+    --process "<process profile>" --material PLA -o strips-pla.gcode
+```
+
+Use **PLA** (Bambu PLA Basic publishes a bending modulus: 2750 ± 160 MPa) as the reference. PETG
+strips come off the bed bowed and read ±1 N depending on which side is up; they're usable only
+averaged over both sides. Let fresh strips rest a day, and store them flat.
+
+### Calibrating a probe
+
+1. Tare with nothing on the probe.
+2. Lay the calibration strip (`pla_9mm`) across the probe, centred on the nose crown, and wait for
+   a steady reading.
+3. On the phone page, Setup: enter the strip's value in **Rig correction** and press **Apply**.
+   This sets `k = T_known / T_read`, replacing any earlier correction.
+4. Flip the strip: the reading should stay within about 0.1 N. Then **Save to board**.
+
+The strip's value comes from [hx2-strip-calibration.xlsx](hx2-strip-calibration.xlsx): enter
+your strips' measured sizes and both-side readings, mark the strips whose E comes from a datasheet
+as anchors, and the sheet gives the value to apply (B10) and what every other strip should read
+after calibration (column R). The author's set calibrates `pla_9mm` at **9.4 N** (mean of the PLA
+and PETG anchors); PLA alone would give 8.68 N.
+
+The force calibration (Calibrate with grams on the page) is optional: the rig correction covers
+the cell too. It's still useful for checking a cell with known masses.
+
+### Results (probe v1, December 2026)
+
+- Same strip, flipped and re-placed: within **0.1 N** (PLA, ASA) once the nose has its crown.
+- 6 mm and 9 mm strips of one spool agree within ±5 % after the thickness correction.
+- Cross-check by pluck on a Creality K1C, 200 mm free span, 6 mm belt (7.7 g/m): the probe read
+  **9.9 N**, the pluck gave 90.8 Hz = **10.16 N**. Agreement 2.6 %, inside the uncertainty of
+  belt mass and span length.
+
+Expected uncertainty: A vs B **1–2 %** (both probes calibrated on the same strip), absolute
+**±5–8 %** (datasheet modulus). Aim for the middle of the target range.
+
+## Measurement protocol
+
+- Tare before each printer. Centre the belt on the nose crown, probe square to the belt.
+- Take 2–3 readings and use the middle one.
+- Check both probes on the reference strip now and then; recalibrate if one is more than 0.2 N off.
 - Use the same toolhead position every time. Center it so the spans are comparable.
 - Keep motors **consistently** unpowered (or powered). On AWD, unpowered is easier to repeat.
 - Measure **corresponding spans** of A and B (same side, same section of the run).

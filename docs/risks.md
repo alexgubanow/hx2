@@ -67,9 +67,9 @@ worse than an absolute error shared by both.
   a small span dependence after all.
 - **Tooth side vs smooth side:** an anvil touching the teeth gives a reading that varies with
   tooth phase unless it bridges several teeth.
-- **Mitigation:** end-to-end calibration on a known-tension rig, small `d²/s`, and
+- **Mitigation:** end-to-end calibration of each probe with a printed reference strip, small `d²/s`, and
   bearings wide enough to bridge several teeth (probe v1).
-- **Test:** on the rig, read at 2–3 values of `d` and 2–3 masses, then fit the model.
+- **Test (done, v1.0):** strip calibration against the pluck method on a K1C, 200 mm span: 2.6 % apart.
 
 ## 7. HX711 noise and drift
 
@@ -92,7 +92,7 @@ The PoC uses cells salvaged from spoon scales. They are an unknown quantity:
 capacity, creep, temperature drift and how closely the two cells match are
 all unspecified, and replacements won't be identical.
 
-- Fine for proving the method, but each probe must be calibrated with weights (stage 1) **and** on the rig (stage 2).
+- Fine for proving the method, but each probe must be calibrated on its own (reference strip, see [measurement.md](measurement.md#calibration-per-probe-stored-on-its-board)).
 - Small cells mean a small overload margin. Every probe head needs a hard stop that protects the beam.
 - **Test:** the 10 min noise/drift log from §7 plus a 60 s creep log under a constant ~200 g, for each cell.
   If one cell is clearly worse, that sets the Δ resolution.

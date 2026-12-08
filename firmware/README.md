@@ -147,7 +147,7 @@ chan a                this board's probe measures belt A (b for B); then save
 tare [a|b]            zero both belts, or just one, on whichever board has it (probes unloaded)
 cal 200               200 g resting on this probe's nose (probe upside down, nose up; readings are
                       unsigned, so the mass and a belt may press the nose either way)
-rig 9.81              this probe clamped on the rig belt, 1 kg hanging
+rig 9.4               reference strip (or a belt of known tension) on this probe: its tension in N
 fix 80 2.5            this probe's geometry s=80 mm, d=2.5 mm
 target 9mm            target range: 6mm | 9mm | <N> | <min_N> <max_N>; sets and saves both boards
 hold [on|off]         freeze the display (toggle without an argument)

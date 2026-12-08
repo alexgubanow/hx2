@@ -18,9 +18,10 @@ and shows you the one number that matters most: **the difference between them (�
 └────────────────────────┘
 ```
 
-> **Status: proof of concept done.** Two ESP32-S3 dev boards with probe v1 prototypes, linked over
-> BLE, with a web page for live readings and control. A Trident AWD tuned by pluck read 15–16 N on
-> both belts. Accuracy against known tension, noise and battery life are not measured yet.
+> **Status: v1.0, a working DIY tool.** Two ESP32-S3 dev boards with printed v1 probes, linked over
+> BLE, with a web page for live readings and control. Each probe is calibrated with a printed
+> reference strip ([how](docs/measurement.md#calibration-per-probe-stored-on-its-board)): readings
+> repeat within 0.1 N, and a K1C belt read 9.9 N on the probe against 10.16 N by pluck (2.6 %).
 >
 > **Web page:** https://alexgubanow.github.io/hx2/ (Chrome or Edge; Bluefy on iPhone), see [app/](app/).
 
@@ -94,7 +95,7 @@ Full derivation, error budget, and how to compare with the Hz/pluck method:
 | ADC | 2× HX711 module | one per probe/board, **inside the probe head**, 10 SPS mode |
 | Sensor | 2× load cell | PoC: salvaged spoon-scale cells. Later: one documented standard cell |
 | Display | OLED: 0.91" 128×32 SSD1306, I²C | white or green, no e-ink (too slow for live adjusting) |
-| Probe | printed frame, 2× posts of 3× MR105ZZ bearings, printed nose sleeve on the cell | model, parameters and assembly in [cad/](cad/) |
+| Probe | printed frame, 2× posts of 3× 625ZZ bearings, printed nose sleeve on the cell | model, parameters and assembly in [cad/](cad/) |
 
 ![HX2 probe v1](docs/img/hx2-probe-v1.png)
 
@@ -115,12 +116,14 @@ hx2/
 │   ├── power.md         2–3× AAA, buck-boost, battery life
 │   ├── bom.md           parts list, cheap/local options, donor scales
 │   ├── risks.md         assumptions & design risks, with validation tests
+│   ├── hx2-strip-calibration.xlsx  strip readings -> calibration value
 │   └── img/             probe renders
 ├── firmware/            main/ (app) + components/ (drivers, BLE), ESP-IDF
 ├── hardware/            wiring, later the custom PCB
 ├── cad/                 probe fixture models + geometry parameters
 └── tools/
-    └── tension.py       Hz <-> N and force <-> tension calculator
+    ├── tension.py       Hz <-> N and force <-> tension calculator
+    └── strips_gcode.py  G-code for the calibration strips, from OrcaSlicer profiles
 ```
 
 ## Roadmap
@@ -129,15 +132,17 @@ hx2/
 - [x] **v0.1: proof of concept.** Two ESP32-S3 dev boards, each with one HX711 and an OLED, linked over BLE;
       ESP-IDF firmware, web page control, force calibration, first readings on a printer. Not measured yet
       (carried forward): noise and drift, battery current
-- [ ] **v0.2: calibration rig.** A belt over a bearing with hanging masses (known tension).
-      Prove that force-to-tension works and measure the stretch and bending corrections
-- [ ] **v0.3: first probe.** Print and assemble probe v1 from [cad/](cad/) (fixed geometry, bearing posts, nose on the cell). Repeatability
-      tests (10× reclamp, swap A↔B probes)
-- [ ] **v0.4: on-printer.** Siboor Trident AWD 300. Compare with the pluck/Hz method
-- [ ] **v0.5: probe family.** Probe heads for 6/9 mm belts and short spans.
-      Stacked-belt (double-decker) head for Voron-style layouts
-- [ ] **v0.6: custom PCB.** ESP32-S3-WROOM-1 module, buck-boost from 2–3× AAA, USB-C, HX711 connector, OLED header (one board per probe)
-- [ ] **v1.0: handheld product.** Enclosure with AAA holder, power switch, auto-off, documented build
+- [x] **v0.2: calibration.** Printed reference strips instead of a hanging-mass rig: three-point bend
+      model from datasheet moduli, thickness-corrected, spreadsheet for the readings
+- [x] **v0.3: probe v1.** Printed and assembled from [cad/](cad/), crowned nose for a fixed load point.
+      Same strip re-placed or flipped: within 0.1 N
+- [x] **v0.4: on-printer.** Creality K1C, 200 mm span: probe 9.9 N, pluck 10.16 N (2.6 %)
+- [x] **v1.0: DIY release.** Dev boards, printed probes, strip calibration, web page, documented build
+- [ ] **v1.x: more checks.** Pluck comparison on more printers (Trident AWD 300), noise and drift logs,
+      probe heads for short spans and stacked belts
+- [ ] **v2.0: product.** Custom PCB (ESP32-S3-WROOM-1 module, buck-boost from 2–3× AAA, USB-C),
+      a standard purchasable load cell and a probe designed around it, enclosure, power switch, auto-off,
+      radio certification
 - [ ] later: show Hz-equivalent at a chosen span, logging on the phone page, built-in pluck (mic) mode
       to cross-check
 

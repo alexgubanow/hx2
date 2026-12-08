@@ -9,16 +9,22 @@ Use that version or newer: older versions refuse files saved by newer ones.
 | File | What |
 |---|---|
 | `hx2-probe.sc` | Parametric source: frame, nose, load cell, bearings, axle spacers |
-| `export/hx2-probe-v1.step` | All bodies as a STEP assembly, for any CAD |
+| `export/hx2-probe-v1.step` | The probe as a STEP assembly, for any CAD (without the bearings) |
 | `export/hx2-probe-v1-frame.stl` | Print: frame |
-| `export/hx2-probe-v1-nose.stl` | Print: nose sleeve. It's small, so print it first to test the fit on the cell |
-| `export/hx2-probe-v1-spacer.stl` | Print ×2, or cut 12 mm lengths of 5 × 3.2 mm brass or steel tube (better) |
-| `export/hx2-probe-v1-625-frame.stl` | Print: frame for 625ZZ bearings (see [Bearing choice](#bearing-choice)) |
-| `export/hx2-probe-v1-625-spacer.stl` | Print ×2: 10 mm axle tube for the 625ZZ frame |
+| `export/hx2-probe-v1-nose.stl` | Print: nose sleeve, reaching to the frame front, with a 0.3 mm crown that fixes the load point on the cell. Print it first to test the fit on the cell |
+| `export/hx2-probe-v1-lid-l.stl`, `-lid-r.stl` | Print: lids over the HX711 and ESP32 bays |
+| `export/hx2-probe-v1-oled-spacer.stl` | Print ×2: OLED spacers |
+| `export/hx2-probe-v1-spacer.stl` | Print ×2: 15 mm axle tube for 3× 625ZZ. Or cut 15 mm lengths of 5 × 3.2 mm brass or steel tube (better) |
 | `export/hx2-probe-v1-coupon-posts.stl` | Fit test, about 2 g: the roof section with the posts and rib. Print it before the frame. Its insert holes are still the old 3 mm deep ones |
 
-The bearings in the model are drawn from datasheet dimensions (the `MR105ZZ` component, which follows
-`brg_r` and `brg_w`), not from a vendor file. Vendor STEP models go in `cad/parts/`, which git ignores.
+The bearings in the model are drawn from datasheet dimensions (the `625ZZ` component, which follows
+`brg_r` and `brg_w`), not from a vendor file. The 0.91" OLED (component `oled091`) and the
+ESP32-S3 SuperMini (`esp32s3_supermini`) are our own replicas, modelled from measured parts, one coloured
+body per part: boards, holes, castellations, pads, chip, buttons, antenna, USB-C, glass, panel and SMD
+parts (no silkscreen lettering).
+They are placed by the `oled_*` and `mini_*` parameters. Vendor STEP models (usually GrabCAD, personal use only)
+go in `cad/parts/`, which git ignores: import them locally for a fit check, but don't save them into
+the `.sc` that gets committed.
 
 ## Probe v1
 
@@ -30,7 +36,7 @@ The bearings in the model are drawn from datasheet dimensions (the `MR105ZZ` com
  │ ┌─cell (flipped)─────────────────┐
  │ └──────┐ slot      [══nose══════]┘  sleeve on the thin end; crest pushes the belt down by d
  │ bays   │ (open        ═══belt═══
- │ HX711  │  below)    ◯ MR105ZZ ×3    bearings on M3 axles in U-pockets, bumps on both walls
+ │ HX711  │  below)    ◯ 625ZZ ×3      bearings on M3 axles in U-pockets, bumps on both walls
  └────────┘────────────────────┘
 ```
 
@@ -47,26 +53,15 @@ The bearings in the model are drawn from datasheet dimensions (the `MR105ZZ` com
   and the cell wires pass through the wire passages in the slot walls. The bays fit the board only for
   `probe_s` of about 72 or more.
 - **Far side of the belt (between the belts):** nose crest to flange top is 7.65 mm, plus countersunk heads
-  of about 0.4 mm, so about 8.1 mm in total. **Our side:** the frame is 24 mm deep and 98 mm wide.
+  of about 0.4 mm, so about 8.1 mm in total. **Our side:** the frame is 23 mm deep and 104 mm wide.
 
-## Bearing choice
+## Bearings
 
-The posts take MR105ZZ (5×10×4) or 625ZZ (5×16×5). Both have a 5 mm bore, so the M3 axle and the tube
-OD/ID are the same. Change three parameters and everything else follows (pockets, bosses, channel,
-frame depth and width, floor window, tube length):
-
-| | `brg_r` | `brg_w` | `brg_n` | Stack | Tube | Frame (W × D × H) | Frame mass (PETG) |
-|---|---|---|---|---|---|---|---|
-| MR105ZZ (default) | 5 | 4 | 3 | 12 mm | 12 mm | 98 × 52 × 24.2 | ≈ 55 g |
-| 625ZZ | 8 | 5 | 2 | 10 mm | 10 mm | 104 × 51 × 30.2 | ≈ 72 g |
-
-- The belt-side geometry doesn't change: the bearing tops stay at the same height, so `d` and the nose
-  are identical. The 625 frame is 6 mm taller on our side (the axles sit 3 mm lower) and 6 mm wider.
-- Two 625s (10 mm) cover a 9 mm belt. The channel is 12.2 mm wide, so the belt can sit up to 1.1 mm
-  past a stack edge. That doesn't change the force reading. Set `brg_n` to 3 for full support.
-- With `brg_n` 2, the model parks the third bearing occurrence on each post on top of the second one, so
-  the interference check flags MR105ZZ:2/:3 and :5/:6. Ignore it, or hide those two occurrences.
-- The `-625-` STLs were exported with these values. The `.sc` file is saved with the MR105ZZ values.
+Each post takes **3× 625ZZ** (5×16×5) on a 15 mm tube: a 15 mm stack, wider than a 9 mm belt, bridging
+several GT2 teeth. 625ZZ is a common size (3D-printer and skate shops); the v1 probes were built and
+tested with it. The bearings are parametric (`brg_r`, `brg_w`, `brg_n`): pockets, bosses, channel, frame
+size and tube length follow them, and the belt-side geometry (`d`, the nose) doesn't change. Other sizes
+are untested.
 
 ## Print
 
@@ -88,7 +83,7 @@ frame depth and width, floor window, tube length):
    until its top sits on the rib, and fix it with 2× M3 (about M3×10–12, check against your cell) from below.
 3. **Nose:** slide the sleeve onto the thin end until its cap touches the cell tip. Fix it with
    2× M3×6 countersunk (DIN 7991).
-4. **Bearings:** for each post, slide the bearings (3× MR105ZZ or 2× 625ZZ) onto a tube and set the stack in
+4. **Bearings:** for each post, slide 3× 625ZZ onto a tube and set the stack in
    its pocket. Drive an M3×25 countersunk screw in from the front.
 5. **HX711:** solder the cell wires to J1 through the wire passage. Screw the board onto its standoffs
    (M3 self-tapping), then solder the cable to J2.
@@ -100,11 +95,11 @@ frame depth and width, floor window, tube length):
 | `probe_s` | 80 | bearing spacing `s` |
 | `probe_d` | 2.5 | belt deflection `d` |
 | `belt_t`, `belt_w` | 1.4, 9 | belt |
-| `brg_r`, `brg_w`, `brg_n` | 5, 4, 3 | post bearings: radius, width, count per post (MR105ZZ; 625ZZ is 8, 5, 2) |
+| `brg_r`, `brg_w`, `brg_n` | 8, 5, 3 | post bearings: radius, width, count per post (625ZZ) |
 | `nose_h` | 3 | nose crest below the cell |
 | `brg_bump`, `bump_d` | 1, 6 | inner-race bumps |
-| `post_d`, `post_bot` | 5.32, 0.35 | cell posts (test print came out 0.05 small: 5.15 → 5.10, wobbled in the Ø5.35 counterbore) |
-| `spacer_od`, `spacer_id` | 4.98, 3.1 | axle tube. The OD prints 4.98–4.99 with other parts on the plate (slightly tight, sand to fit), but only about 4.8 printed alone. The bore prints 2.95–3.0, snug on M3 |
+| `post_d`, `post_bot` | 5.32, 0.65 | cell posts (test print came out 0.05 small: 5.15 → 5.10, wobbled in the Ø5.35 counterbore) |
+| `spacer_od`, `spacer_id` | 5.06, 3.0 | axle tube, length `brg_n × brg_w` (15 mm). The v1 probes were printed with these values |
 | `rib_w`, `rib_h`, `rib_r` | 5.6, 2.2, 2 | post rib (cell seat) and its root fillet |
 | `ins_d`, `ins_l` | 4, 4.6 | heat-set insert hole: M3×4 insert plus 0.6 mm for displaced plastic (3 mm was too short) |
 | `m3_clr`, `m3_pilot`, `m3_csk` | 3.2, 2.5, 1.4 | screw holes |

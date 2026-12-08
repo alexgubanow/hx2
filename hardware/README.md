@@ -15,7 +15,7 @@ Power    3V3 → HX711 VCC/VDD, OLED VCC;   GND common
 OLED: 0.91" SSD1306 128×32, I²C (4 pins), address 0x3C:
 
 ```
-SDA → GPIO8      SCL → GPIO9      VCC → 3V3      GND → GND
+SDA → GPIO7      SCL → GPIO6      VCC → 3V3      GND → GND
 ```
 
 Whether a board's probe is belt **A** or **B** is a setting, not wiring: `chan a` or `chan b` in
