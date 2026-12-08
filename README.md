@@ -97,7 +97,16 @@ Full derivation, error budget, and how to compare with the Hz/pluck method:
 | Display | OLED: 0.91" 128×32 SSD1306, I²C | white or green, no e-ink (too slow for live adjusting) |
 | Probe | printed frame, 2× posts of 3× 625ZZ bearings, printed nose sleeve on the cell | model, parameters and assembly in [cad/](cad/) |
 
-![HX2 probe v1](docs/img/hx2-probe-v1.png)
+Two v1 probes, printed and assembled: 3× 625ZZ per post, the white crowned nose on the load cell,
+the OLED in the frame, the HX711 and ESP32-S3 under the lids.
+
+| | |
+|---|---|
+| ![Probe reading a reference strip: B 8.9 N](docs/img/hx2-v1-reading.jpg) | ![Probe front, OLED showing both belts](docs/img/hx2-v1-front.jpg) |
+| ![Both probes from the belt side: bearing stacks, crowned nose, lids](docs/img/hx2-v1-pair-back.jpg) | ![Probe laid down: nose on the load cell, bearing stack](docs/img/hx2-v1-open.jpg) |
+| ![Belt side: the nose between the two bearing stacks](docs/img/hx2-v1-back.jpg) | ![USB-C port on the side](docs/img/hx2-v1-usb.jpg) |
+
+Model renders and the parametric source: [cad/](cad/).
 
 Rough cost: **≈ $20–35** for the electronics plus printed parts. BOM: [docs/bom.md](docs/bom.md).
 
@@ -117,7 +126,7 @@ hx2/
 │   ├── bom.md           parts list, cheap/local options, donor scales
 │   ├── risks.md         assumptions & design risks, with validation tests
 │   ├── hx2-strip-calibration.xlsx  strip readings -> calibration value
-│   └── img/             probe renders
+│   └── img/             photos and probe renders
 ├── firmware/            main/ (app) + components/ (drivers, BLE), ESP-IDF
 ├── hardware/            wiring, later the custom PCB
 ├── cad/                 probe fixture models + geometry parameters
