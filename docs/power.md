@@ -77,7 +77,7 @@ AAA alkaline holds roughly 1.2 Wh per cell at this drain. With ~85 % converter e
 
 3× AAA also stays above the regulator's start-up voltage longer. A tension check takes minutes, so
 either is enough with **auto-off**. Without it, a forgotten tool drains its cells in a few days.
-Measure the real current on the PoC before choosing.
+Measure the real current on the v1 probes before choosing.
 
 ## What the firmware does for battery life
 

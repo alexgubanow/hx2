@@ -147,7 +147,7 @@ maker's generic one.
   positioning. It does load the motor shafts, the small idler bearings and printed parts, which
   creep. The 110 Hz value is where print quality stopped improving in practice.
 - **Measured:** a Trident AWD tuned by pluck read 15–16 N on HX2 (both belts within 1 N), a little
-  above the 9 mm band. For a CoreXY, getting A and B equal matters more than the exact value.
+  above the 9 mm band. That was before the strip calibration; the calibrated check is on the K1C below. For a CoreXY, getting A and B equal matters more than the exact value.
 
 **Gates, for comparison** ([Light Power & Precision Drive Design Manual](https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf),
 section III "Belt Tensioning", pp. 64–66; belt section "2MGT GT3", the same 2 mm GT tooth profile
@@ -240,5 +240,5 @@ Expected uncertainty: A vs B **1–2 %** (both probes calibrated on the same str
 - Measure **corresponding spans** of A and B (same side, same section of the run).
   Tension isn't uniform around a loop (idler friction), so Δ is only meaningful
   between equivalent spans.
-- Read at a fixed time after clamping (firmware "stable" flag) so creep doesn't
+- Read at a fixed time after placing the probe (firmware "stable" flag) so creep doesn't
   depend on the operator.

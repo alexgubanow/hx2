@@ -26,7 +26,7 @@ Web Bluetooth only runs on pages served over **HTTPS** (or from `localhost`).
 1. **Connect**, then pick `HX2 A` or `HX2 B` (either one: the page shows both belts and the board
    passes commands on to the other). The header shows which board it is and its BLE address.
 2. Probes unloaded: **Tare** (both boards; they also zero themselves at power-up).
-3. Pick the **target** (6 mm / 9 mm GT2, or min/max), clamp the probes on, and tension until both
+3. Pick the **target** (6 mm / 9 mm GT2, or min/max), slide the probes onto the belts, and tension until both
    rows are framed in green. The middle line is the middle of the target range; within ±20 % of it
    the bar grows out of the middle line instead of filling from the left, as on the OLED.
 4. **Hold** freezes both values (screen and page), to read after taking the probes off.
@@ -34,7 +34,7 @@ Web Bluetooth only runs on pages served over **HTTPS** (or from `localhost`).
 **Setup** (per board, the one connected): which belt its probe measures, **calibration mode**
 (the board's own row, on the page and its screen, shows the force on the probe's nose in grams:
 put known masses on it to check the calibration), force calibration with a known mass, rig
-correction, fixture geometry, and **Save**. The status text at the bottom is the
+correction (the reference-strip calibration, [docs/measurement.md](../docs/measurement.md#calibration-per-probe-stored-on-its-board)), fixture geometry, and **Save**. The status text at the bottom is the
 board's `show` output.
 
 ## Protocol

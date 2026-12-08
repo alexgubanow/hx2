@@ -72,7 +72,7 @@ setup are on the phone page ([app/](../app/)).
 | 2 | M3×20 button head (ISO 7380) | Cell thick end into the inserts, from below through the cell plug (heads sit in the plug's Ø6.2 × 1.9 counterbores; the cell sits flat on the roof seat) |
 | 3 | M3×8 button head (ISO 7380) | Lids: both outer-front end-wall pilots and the ESP32 bay post. Thread into the Ø2.5 pilots |
 | 1 | M3×12 button head (ISO 7380) | Left lid through the lid stem and the HX711's back hole into its post (clamps the board) |
-| 1 | Load cell | Spoon-scale cell (PoC), flipped, thin-end step towards the belt |
+| 1 | Load cell | Spoon-scale cell (v1), flipped, thin-end step towards the belt |
 | 1 | HX711 module | Left bay, on the OLED spacers |
 | 1 | 0.91" OLED | Left bay, glass down |
 | 1 | ESP32-S3 SuperMini | Right bay, USB-C through the end wall |

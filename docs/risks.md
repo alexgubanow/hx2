@@ -12,8 +12,9 @@ belt not square to the posts, and a hand pressing on the probe all change `F`.
   In probe v1 it is fixed by the frame, so it depends on print tolerances and on how well the
   belt seats against the posts and the nose.
 - Holding force must go into the frame, never through the load cell.
-- **Test:** clamp, read, unclamp, repeat 10× on the same span. Target spread < 2 %.
-  Try different people and slightly different positions.
+- **Test:** place, read, remove, repeat 10× on the same span. Target spread < 2 %.
+  Try different people and slightly different positions. On the reference strips, v1 repeats within
+  0.1 N (re-placed or flipped); the same test on a printer belt is still to do.
 
 ## 2. Belt-path geometry differs between printers
 
@@ -57,7 +58,7 @@ worse than an absolute error shared by both.
   out of the load path where possible.
 - **Belt:** relaxes a little right after deflection.
 - **Mitigation:** read at a **fixed time** after the reading settles (firmware stable flag),
-  not "whenever you look". **Test:** log 60 s after clamping (`stream` command) and see how far it drifts.
+  not "whenever you look". **Test:** log 60 s after placing the probe (`stream` command) and see how far it drifts.
 
 ## 6. Belt isn't an ideal string
 
@@ -86,9 +87,9 @@ risks are elsewhere:
 - Clone HX711 boards vary (wrong RATE strapping, missing caps). Check each one.
 - **Test:** both cells unloaded for 10 min. Log noise (p-p over 1 s) and drift.
 
-## 7b. Salvaged spoon-scale load cells (PoC)
+## 7b. Salvaged spoon-scale load cells (v1)
 
-The PoC uses cells salvaged from spoon scales. They are an unknown quantity:
+The v1 probes use cells salvaged from spoon scales. They are an unknown quantity:
 capacity, creep, temperature drift and how closely the two cells match are
 all unspecified, and replacements won't be identical.
 
@@ -110,7 +111,6 @@ all unspecified, and replacements won't be identical.
 
 - [x] Target tensions follow the Voron rule (110 Hz over 150 mm): 7.6–9.2 N for 6 mm GT2 and
       11.4–13.7 N for 9 mm GT2, so the cell sees under ~200 g at s=80/d=2.5. A Trident AWD tuned by pluck
-      read 15–16 N
-- [ ] Users accept a clip-on probe (vs a contactless pluck)
+      read 15–16 N, before the strip calibration; to be redone (v1.x)
+- [ ] Users accept a slide-on probe (vs a contactless pluck)
 - [ ] Stock Trident A/B belts are 9 mm. Confirm on the Siboor AWD kit
-- [ ] What span the 120 Hz figure was measured on

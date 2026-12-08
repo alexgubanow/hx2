@@ -97,7 +97,7 @@ Full derivation, error budget, and how to compare with the Hz/pluck method:
 | Power | v1: USB-C (a phone charger or power bank). v2: 2 or 3× AAA through a buck-boost to 3.3 V | [docs/power.md](docs/power.md) |
 | ADC | 2× HX711 module | one per probe/board, **inside the probe head**, 10 SPS mode |
 | Sensor | 2× load cell | v1: salvaged spoon-scale cells. v2: one documented standard cell |
-| Display | OLED: 0.91" 128×32 SSD1306, I²C | white or green, no e-ink (too slow for live adjusting) |
+| Display | OLED: 0.91" 128×32 SSD1306, I²C | any colour (the v1 probes have blue); no e-ink, too slow for live adjusting |
 | Probe | printed frame, nose sleeve, cell plug and lids; 2× posts of 3× 625ZZ bearings; the HX711, OLED and ESP32-S3 inside | model, parameters and assembly in [cad/](cad/) |
 
 Two v1 probes, printed and assembled: 3× 625ZZ per post, the white crowned nose on the load cell,
@@ -124,7 +124,7 @@ hx2/
 ├── app/                 phone page (Web Bluetooth): live readings and control
 ├── docs/
 │   ├── measurement.md   method, math, Hz comparison, error budget
-│   ├── mcu.md           ESP32-S3: PoC dev board, module on the PCB, pins
+│   ├── mcu.md           ESP32-S3: v1 SuperMini, v2 module on the PCB, pins
 │   ├── power.md         2–3× AAA, buck-boost, battery life
 │   ├── bom.md           parts list, cheap/local options, donor scales
 │   ├── risks.md         assumptions & design risks, with validation tests

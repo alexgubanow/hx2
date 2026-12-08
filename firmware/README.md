@@ -30,8 +30,8 @@ The build generates `sdkconfig.hx2` in the repo root from these (ignored by git)
 u8g2 comes from the ESP-IDF component manager (`firmware/components/display/idf_component.yml`),
 pinned in `dependencies.lock` and downloaded to `managed_components/`.
 
-**Recovery:** if upload doesn't start, or a crashing firmware keeps rebooting, hold BOOT, tap RST,
-release BOOT, then upload.
+**Recovery:** if upload doesn't start, or a crashing firmware keeps rebooting, take the right lid off,
+hold BOOT, tap RST, release BOOT, then upload.
 
 ## Layout
 
@@ -78,24 +78,24 @@ console REPL task ──────────────┘    (commands)
   if it is full, text is dropped (`show` prints the count), not waited for.
 - **Power:** CPU at 80 MHz when busy, 40 MHz idle, light sleep when every task is blocked. Wake
   sources: HX711 data ready (~10 times a second), timers and the BLE controller. While a
-  USB host is connected the chip stays out of light sleep, so the console keeps working; on battery
-  it sleeps. See [docs/power.md](../docs/power.md).
+  USB host is connected the chip stays out of light sleep, so the console keeps working; on a charger
+  or power bank (and on battery, v2) it sleeps. See [docs/power.md](../docs/power.md).
 
 ## Display
 
-Two rows, one per belt: the letter and the tension in N, over a bar. The notch at the centre of
-each row is the middle of the target range.
+Two rows, one per belt: the letter at the left, the tension in N (no unit) at the right, over a bar.
+The notch at the centre of each row is the middle of the target range.
 
 ```
 coarse (more than 20 % from the middle): bar fills from the left; half width = target
-│██████████████        ╻             A  21.3 │
+│A █████████████         ╻               6.1 │
 
 fine (within ±20 %): bar grows out of the notch; left = under, right = over
-│                ███████╻             A  39.2 │
+│A               ████████╻              11.3 │
 
 on target (inside the target range): no bar, frame around the row
 ┌────────────────────────────────────────────┐
-│                       ╻             A  42.1 │
+│A                       ╻              12.6 │
 └────────────────────────────────────────────┘
 ```
 

@@ -12,7 +12,7 @@
 
 | Need | ESP32-S3 module |
 |---|---|
-| **Same firmware as the PoC** | ESP-IDF, same pins and build as the dev boards |
+| **Same firmware as v1** | ESP-IDF, same pins and build as the SuperMini boards |
 | **No RF or flash design** | The module has the flash, crystal, RF matching and antenna, all pre-certified. The PCB only adds power, USB and connectors |
 | **USB** | Native USB (GPIO19/20) for flashing and the serial console. No USB-UART chip and no auto-reset circuit needed |
 | **Headroom** | 2× 240 MHz cores (run at 80 MHz to save power), 512 KB SRAM, ~36 usable GPIO (needs about 10) |
@@ -26,7 +26,8 @@
 | **ESP32-S3-WROOM-1-N8** (recommended) | 18 × 25.5 mm | castellated edge pads + a ground pad underneath | edge pads with an iron. Ground pad: hot air, or a large via under it soldered from the back |
 | ESP32-S3-MINI-1-N8 | 15.4 × 20.5 mm | LGA, all pads underneath | stencil and reflow or hot air only |
 
-Use the **N8** (8 MB flash, no PSRAM) to match the dev board build (`esp32-s3-devkitc-1`). PSRAM isn't needed,
+Use a variant without PSRAM (**N4** or **N8**). The build (`platformio.ini`) assumes 4 MB of flash, as on the
+SuperMini, so either works. PSRAM isn't needed,
 and the octal-PSRAM variants (R8) use up GPIO33..37.
 
 ### Parts the module still needs
@@ -43,7 +44,7 @@ Follow Espressif's *ESP32-S3-WROOM-1 datasheet* reference schematic:
   on every layer (the boards link over BLE).
 - **Debug:** not needed. The S3's USB also carries JTAG.
 
-## Pins (PoC and PCB)
+## Pins (v1 and the v2 PCB)
 
 Defaults from [`firmware/main/Kconfig.projbuild`](../firmware/main/Kconfig.projbuild) (menu "HX2", changeable
 per build). All exist on the DevKitC-1, S3-Zero, S3 Super Mini and the modules.

@@ -52,7 +52,8 @@ cell S  (signal) ────────────── HX711 A+
 - **Check with a meter first:** E+ to E− should be about twice one gauge (e.g. ~2 kΩ), and
   E+ to S about the same as S to E− (~1 kΩ each).
 - **What you lose:** about half the signal of a full bridge, and more zero drift with temperature.
-  Calibrate with `cal`, and tare before each measurement (phone page or `tare`).
+  Calibrate with the reference strip ([docs/measurement.md](../docs/measurement.md#calibration-per-probe-stored-on-its-board)),
+  and tare before each measurement (phone page or `tare`).
 
 ## Notes
 
