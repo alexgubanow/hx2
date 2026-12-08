@@ -23,13 +23,11 @@ the serial console (or Setup on the phone page), then `save` (see
 [firmware/README.md](../firmware/README.md#two-boards-ble-link)). The firmware reads only HX711
 **input channel A** (A+/A−, gain 128); input B is unused.
 
-GPIO1, 2 and 4..13 are free on the DevKitC-1, S3-Zero and S3 Super Mini. Don't use the strapping pins
+To use other pins: GPIO1, 2 and 4..13 are free on the SuperMini. Don't use the strapping pins
 (0, 3, 45, 46), USB (19/20), the flash/PSRAM pins (26..37) or UART0 (43/44).
 
-Load cell to HX711: **E+ red, E− black, A− white, A+ green** (the usual
-colors, but check your cell, because some swap A+/A− and that just flips the
-sign). If tension reads negative, swap A+/A−. `cal` also handles the sign
-automatically.
+Load cell to HX711: **E+ red, E− black, A− white, A+ green** (the usual colours; some cells swap the
+two signal wires). The firmware reads the force as a magnitude, so swapped A+/A− still works.
 
 Pins are set in [`firmware/main/Kconfig.projbuild`](../firmware/main/Kconfig.projbuild) (menu "HX2").
 

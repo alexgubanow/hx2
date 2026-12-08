@@ -19,12 +19,12 @@ Use that version or newer: older versions refuse files saved by newer ones.
 
 The bearings in the model are drawn from datasheet dimensions (the `625ZZ` component, which follows
 `brg_r` and `brg_w`), not from a vendor file. The 0.91" OLED (component `oled091`) and the
-ESP32-S3 SuperMini (`esp32s3_supermini`) are our own replicas, modelled from measured parts, one coloured
+ESP32-S3 SuperMini (`esp32s3_supermini`) are replicas made for this project, modelled from measured parts, one coloured
 body per part: boards, holes, castellations, pads, chip, buttons, antenna, USB-C, glass, panel and SMD
 parts (no silkscreen lettering).
-They are placed by the `oled_*` and `mini_*` parameters. Vendor STEP models (usually GrabCAD, personal use only)
-go in `cad/parts/`, which git ignores: import them locally for a fit check, but don't save them into
-the `.sc` that gets committed.
+They are placed by the `oled_*` and `mini_*` parameters. If you change the model and want to check the fit
+against a vendor STEP model (GrabCAD models are usually for personal use only), keep it in `cad/parts/`,
+which git ignores, and don't save it into the `.sc` you share.
 
 ## Probe v1
 
@@ -40,8 +40,8 @@ the `.sc` that gets committed.
  └─────────────┘───────────────┘
 ```
 
-- **Fixed geometry, no moving parts.** The bearings sit on our side of the belt, and the nose on the far side
-  (between the belts). Every height is measured from the cell's thin-end underside (z 0), so `d` follows from
+- **Fixed geometry, no moving parts.** The bearings sit on one side of the belt (the bearing side), and the nose
+  on the far side (between stacked belts). Every height is measured from the cell's thin-end underside (z 0), so `d` follows from
   `z_post = z_n + probe_d − belt_t − brg_r`, with the nose crest at `z_n = −nose_h`.
 - **Cell seat.** The flat underside of the post rib sits on the cell's top face (z = `cell_top`). The printed
   cell plug fills the slot under the cell's fixed end (`cell_fix`, 16 mm), and two M3×20 button heads from below,
@@ -63,7 +63,7 @@ the `.sc` that gets committed.
   - The OLED and HX711 sit against the left outer wall and the ESP32 against the right one, so a wider frame
     (larger `probe_s`) only widens the bays.
 - **Far side of the belt (between the belts):** nose crest to flange top is 7.65 mm, plus countersunk heads
-  of about 0.4 mm, so about 8.1 mm in total. **Our side:** the frame is 23 mm deep and 104 mm wide.
+  of about 0.4 mm, so about 8.1 mm in total. **Bearing side:** the frame is 23 mm deep and 104 mm wide.
 
 ## Bearings
 
@@ -75,7 +75,7 @@ are untested.
 
 ## Print
 
-- **Material:** PETG or ASA, not PLA (PLA creeps under steady load).
+- **Material:** PETG, ASA or ABS, not PLA (PLA creeps under steady load).
 - **Frame:** back face (−Y) on the bed. The axle holes, slot, bearing pockets, USB-C hole and screw pilots then
   print vertically, and the posts and rib become short horizontal stubs.
   - The wire passages are `wire_h` (4 mm) bridges. The bay ends bridge further: use slow bridging.
@@ -87,9 +87,8 @@ are untested.
 
 ## Assembly
 
-1. Press 2× M3 heat-set inserts (M3×4, Ø4 hole, 4.6 mm deep) into the roof from the top. The extra 0.6 mm
-   takes the plastic the insert pushes down. With the old 3 mm holes the insert bottomed out and the melt
-   closed the screw hole.
+1. Press 2× M3 heat-set inserts (M3×4) into the roof from the top. The holes are 0.6 mm deeper than the
+   insert, for the plastic it pushes down; don't push the insert below the surface.
 2. **Cell:** insert it from below at 30–45°, thin end first, with the nose off. Swing it level and push it up
    until its top sits on the rib. Put the cell plug under its fixed end and fix both with 2× M3×20 button head
    from below, through the plug (the heads sit in the plug's counterbores).
@@ -116,17 +115,17 @@ are untested.
 | `brg_r`, `brg_w`, `brg_n` | 8, 5, 3 | post bearings: radius, width, count per post (625ZZ) |
 | `nose_h` | 3 | nose crest below the cell |
 | `brg_bump`, `bump_d` | 1, 6 | inner-race bumps |
-| `post_d`, `post_bot` | 5.32, 0.65 | cell posts (test print came out 0.05 small: 5.15 → 5.10, wobbled in the Ø5.35 counterbore) |
+| `post_d`, `post_bot` | 5.32, 0.65 | cell posts, for the cell's Ø5.35 counterbores (posts print about 0.05 mm small) |
 | `spacer_od`, `spacer_id` | 5.06, 3.0 | axle tube, length `brg_n × brg_w` (15 mm). The v1 probes were printed with these values |
 | `rib_w`, `rib_h`, `rib_r` | 5.6, 1.9, 2 | post rib (cell seat) and its root fillet |
 | `post_in` | 3 | cell post depth into the cell's counterbores |
 | `cell_fix`, `gauge_c` | 16, 1.5 | cell plug: length under the cell's fixed end, clearance under the flexing part |
-| `ins_d`, `ins_l` | 4, 4.6 | heat-set insert hole: M3×4 insert plus 0.6 mm for displaced plastic (3 mm was too short) |
+| `ins_d`, `ins_l` | 4, 4.6 | heat-set insert hole: M3×4 insert plus 0.6 mm for the displaced plastic |
 | `m3_clr`, `m3_pilot`, `m3_csk` | 3.2, 2.5, 1.4 | screw holes |
 | `sleeve_t`, `sleeve_c`, `flange_t`, `nose_cap`, `nose_r` | 1.2, 0.15, 1, 1.5, 1.4 | nose sleeve |
 | `crown_h` | 0.3 | nose crown: the crest drops 0.3 mm towards the ends of the bearing stack, so the belt loads the cell at one point |
 | `bay_wall`, `bay_end`, `bay_roof`, `win_rib` | 3, 6, 3, 3 | bays and floor window |
-| `pcb_l`, `pcb_w`, `pcb_hs`, `pcb_hdx` | 33.5, 20.5, 15, 4.2 | HX711 board (spacing measured, the rest read off a photo) |
+| `pcb_l`, `pcb_w`, `pcb_hs`, `pcb_hdx` | 33.5, 20.5, 15, 4.2 | HX711 board: size, hole spacing, holes to the short edge |
 | `oled_l`, `oled_w`, `oled_skin`, `oled_gt`, `oled_gc`, `oled_wall` | 38.2, 12, 1, 1.5, 0.4, 1.2 | OLED board, floor under the glass, glass pocket depth and clearance, pocket wall |
 | `osp_w`, `osp_wr` | 8, 4 | OLED spacers, left and right |
 | `mini_l`, `mini_w`, `mini_fit` | 23.45, 18.04, 0.55 | ESP32-S3 SuperMini board, and the extra the lock pin needed for a tight fit |
@@ -140,10 +139,11 @@ Derived values (`z_n`, `z_post`, `y_brg`, `ch_y0`/`ch_y1`, `brick_top`/`brick_bo
 **Checked:** rebuilds with no errors for `probe_s` 76–100, `probe_d` 2–3 and `nose_h` 3–4. Below `nose_h` 3,
 two bay fillets (Fillet4, Fillet11) lose their edges.
 
-## Open items
+## Not in v1 yet
 
-- Measure the real belt path on the target printer: free straight span (≥ 100 mm), room on the far side
-  of the belt (≈ 8.1 mm), and room on our side (24 mm). See [docs/risks.md §2](../docs/risks.md).
-- Overload stop for the cell's thin end
-- A grip
-- Short-span (`probe_s` 60) variant: below 76 the model is untested
+- An overload stop for the cell's thin end: don't push the nose by hand.
+- A grip.
+- A short-span variant (`probe_s` 60): below 76 the model is untested.
+
+Before printing, check that the probe fits your printer's belt path
+([docs/risks.md §2](../docs/risks.md#2-will-it-fit-your-printer)).

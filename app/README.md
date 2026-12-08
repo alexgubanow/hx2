@@ -23,19 +23,31 @@ Web Bluetooth only runs on pages served over **HTTPS** (or from `localhost`).
 
 ## Use
 
-1. **Connect**, then pick `HX2 A` or `HX2 B` (either one: the page shows both belts and the board
-   passes commands on to the other). The header shows which board it is and its BLE address.
-2. Probes unloaded: **Tare** (both boards; they also zero themselves at power-up).
-3. Pick the **target** (6 mm / 9 mm GT2, or min/max), slide the probes onto the belts, and tension until both
-   rows are framed in green. The middle line is the middle of the target range; within ±20 % of it
-   the bar grows out of the middle line instead of filling from the left, as on the OLED.
-4. **Hold** freezes both values (screen and page), to read after taking the probes off.
+1. **Connect**, then pick `HX2 A` or `HX2 B`. Either one: the page shows both belts, and the board
+   passes every command on to the other. The header shows which board you're connected to.
+2. With the probes off the belts: **Tare**. It zeroes both boards; they also zero themselves at power-up.
+3. Pick the **target**: 6 mm or 9 mm GT2, or Custom (min–max in N). It's saved on both boards.
+4. Slide the probes onto the belts and tension until both rows are framed in green. The middle line is
+   the middle of the target range; within ±20 % of it the bar grows out of the middle line instead of
+   filling from the left, as on the OLED. Below the bars: **A − B**.
+5. **Hold** freezes both values, on the page and the OLEDs, so you can read them after taking the
+   probes off.
 
-**Setup** (per board, the one connected): which belt its probe measures, **calibration mode**
-(the board's own row, on the page and its screen, shows the force on the probe's nose in grams:
-put known masses on it to check the calibration), force calibration with a known mass, rig
-correction (the reference-strip calibration, [docs/measurement.md](../docs/measurement.md#calibration-per-probe-stored-on-its-board)), fixture geometry, and **Save**. The status text at the bottom is the
-board's `show` output.
+**Units:** N or lbf, on the page only.
+
+**Setup** applies to the board you're connected to:
+
+- **Belt measured by this board's probe:** A or B. Set once per board, then Save to board.
+- **Rig correction:** the calibration. Put the reference strip on the probe, enter its value, Apply,
+  then Save to board ([how](../docs/measurement.md#calibration-per-probe-stored-on-its-board)).
+- **Show grams:** this board's row shows the force on the nose in grams, to check the load cell with a
+  known mass (a 2 € coin is 8.5 g). The other belt stays in N. Not saved.
+- **Force calibration (Calibrate, Reset):** calibrates the load cell alone with a known mass. Optional:
+  the rig correction covers the whole probe. Reset puts scale, rig correction and geometry back to
+  defaults and saves at once.
+- **Probe geometry:** `s` and `d`. Leave them at 80 and 2.5 for probe v1.
+- **Save to board** stores the belt letter and the calibration; without it they're lost at power-off.
+  The text at the bottom is the board's status.
 
 ## Protocol
 

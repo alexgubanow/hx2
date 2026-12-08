@@ -2,18 +2,17 @@
 
 ## TL;DR
 
-A **3-point deflection fixture**: two outer anvils `s` apart and a center plunger on a load cell
-push the belt in by a fixed deflection `d`. Read the force and convert it to tension in newtons.
-Hz is only a derived "equivalent" for people who think in Hz.
+A **3-point deflection fixture**: the belt runs over two bearing posts `s` apart, and a nose on a load
+cell pushes it in between them by a fixed deflection `d`. The probe reads the force on the nose and
+converts it to tension in newtons.
 
-In probe v1 ([cad/](../cad/)) the anvils are bearing posts, the plunger is a nose sleeve on the
-load cell, and `d` is fixed by the frame geometry, with nothing to adjust.
+In probe v1 ([cad/](../cad/)) `s` = 80 mm and `d` = 2.5 mm, both fixed by the frame, with nothing to adjust.
 
-## Options considered
+## Why this method
 
 | Method | How | + | − | Verdict |
 |---|---|---|---|---|
-| **3-point, force at fixed deflection** | Fixture pushes belt a set `d` between anvils `s` apart, load cell reads `F` | Independent of printer span and belt mass. Static reading, quiet. Cheap parts. Two channels are easy | Fixture has to fit on the belt. Deflection adds a little tension. Belt bending stiffness gives a small offset | **Chosen** |
+| **3-point, force at fixed deflection** | Fixture pushes the belt a set `d` between two supports `s` apart, a load cell reads `F` | Independent of printer span and belt mass. Static reading, quiet. Cheap parts. Two channels are easy | Fixture has to fit on the belt. Deflection adds a little tension. Belt bending stiffness gives a small offset | **Chosen** |
 | 3-point, deflection at fixed force | Spring pushes with a set force, measure `d` (Gates "Krikit"-style) | Simple mechanics | Needs a displacement sensor. Low resolution. Hard to automate | No |
 | Frequency / pluck (Hz) | Pluck the span, measure the fundamental (mic, accelerometer, phone app) | No contact. Community standard (Voron: 110 Hz @ 150 mm) | Depends on span length **and** belt linear mass. Needs a pluck. Noisy rooms. One belt at a time | Later as a **cross-check mode** |
 | Inline load cell | Load cell in the tensioner/idler | True tension, continuous | Different for every printer, invasive | No (not portable) |
@@ -24,7 +23,7 @@ load cell, and `d` is fixed by the frame geometry, with nothing to adjust.
 ### Force to tension (3-point)
 
 Each half of the deflected belt makes an angle θ with the straight line. The
-plunger supports the vertical components of both halves:
+nose takes the components of both halves at right angles to the belt:
 
 ```
 F = 2·T·sinθ,     sinθ = d / sqrt(d² + (s/2)²)
@@ -33,7 +32,7 @@ F = 2·T·sinθ,     sinθ = d / sqrt(d² + (s/2)²)
     T ≈ F·s / (4·d)                  small angle (d << s), error < 0.3% at d/s = 1/30
 ```
 
-`s` is the **fixture's** anvil spacing, not the printer's span. That is why
+`s` is the **probe's** bearing spacing, not the printer's span. That is why
 this method carries over between printers.
 
 Worked numbers (from `tools/tension.py design`):
@@ -47,11 +46,10 @@ Worked numbers (from `tools/tension.py design`):
 | 8.4 (6 mm GT2, Voron 110 Hz) | 80 | 2.5 | 1.05 N (107 g) | 0.125 | 0.16 mm |
 | 12.5 (9 mm GT2, Voron 110 Hz) | 80 | 2.5 | 1.56 N (159 g) | 0.125 | 0.16 mm |
 
-**Starting design point: s = 80 mm, d = 2.5 mm.** The load is about 0.125 × the
-belt tension: 97–117 g for 6 mm GT2 and 145–174 g for 9 mm GT2 at the target
-presets. A 300–500 g cell has plenty of overload margin for clumsy hands, and so does a
-1 kg cell. The HX711 resolves well below 0.1 g, so resolution isn't the
-limit. Fixture repeatability is.
+**Probe v1: s = 80 mm, d = 2.5 mm.** The load on the cell is about 0.125 × the belt tension:
+97–117 g for 6 mm GT2 and 145–174 g for 9 mm GT2 at the target presets, well inside a 300–500 g cell.
+The HX711 resolves well below 0.1 g, so resolution isn't the limit; how repeatably the probe sits on
+the belt is.
 
 ### How errors in `s` and `d` show up
 
@@ -62,15 +60,15 @@ dT/T ≈ ds/s − dd/d
 ```
 
 - A **0.1 mm** error in `d` (2.5 mm) gives a **4 %** tension error. **`d` is the critical
-  dimension.** Fix it mechanically (in probe v1, by the frame geometry, so print accuracy
-  matters) and calibrate the rest out (the strip calibration below).
+  dimension.** Probe v1 fixes it with the frame, so print accuracy matters; the strip calibration
+  below takes out what's left.
 - A 0.5 mm error in `s` (80 mm) gives 0.6 %. Not critical.
-- Load-cell beam compliance (a 1 kg bar cell deflects roughly 0.1–0.3 mm at full scale) eats into
-  `d` in proportion to the force. That is linear, so end-to-end calibration absorbs it.
+- The load cell bends a little under load (typically 0.1–0.3 mm at full scale), which takes some of
+  `d` in proportion to the force. That is linear, so the calibration absorbs it.
 
 For **Δ between A and B**, any error that is the same in both probes cancels.
 What matters is that the two probes **match**. See the swap test in
-[risks.md](risks.md).
+[risks.md](risks.md#4-probe-a-vs-probe-b).
 
 ### How it scales with span length
 
@@ -81,10 +79,8 @@ What matters is that the two probes **match**. See the swap test in
   That stretch spreads over the belt length between the idlers that hold it, `L_eff`,
   and raises tension by about `ΔT ≈ EA·ΔL / L_eff`. GT2 fiberglass belts are stiff, so
   on a **short printer span** ΔT can be several % of T. That makes the reading depend a
-  little on the printer's span after all. Mitigations: keep `d²/s` small, and
-  measure it (read at two different `d` values on the same belt: if T changes, the
-  stretch is significant). EA for real belts is **unknown here, so measure it on
-  a known-tension rig** if it matters (the strip calibration doesn't need it).
+  little on the printer's span after all. Probe v1 keeps `d²/s` small; on a 200 mm printer span the
+  probe and the pluck method agreed within 2.6 % (results below).
 - **Hz method:** scales strongly with span (next section).
 
 ### Hz method and how to compare
@@ -121,8 +117,8 @@ Notes:
    systematic error of one method versus the other, and the intercept is mostly the
    belt's bending stiffness.
 
-The firmware can later show an **"equivalent Hz at L mm"** using a stored `L`
-and `μ`, so users can follow existing guides.
+Not in v1: showing an **"equivalent Hz at L mm"** from a stored `L` and `μ`, for following existing
+guides. It's on the roadmap.
 
 ## Target tension
 
@@ -146,8 +142,7 @@ maker's generic one.
   their stiffness from the cords, not from pre-tension, so more tension barely improves
   positioning. It does load the motor shafts, the small idler bearings and printed parts, which
   creep. The 110 Hz value is where print quality stopped improving in practice.
-- **Measured:** a Trident AWD tuned by pluck read 15–16 N on HX2 (both belts within 1 N), a little
-  above the 9 mm band. That was before the strip calibration; the calibrated check is on the K1C below. For a CoreXY, getting A and B equal matters more than the exact value.
+- For a CoreXY, getting A and B equal matters more than the exact value.
 
 **Gates, for comparison** ([Light Power & Precision Drive Design Manual](https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf),
 section III "Belt Tensioning", pp. 64–66; belt section "2MGT GT3", the same 2 mm GT tooth profile
@@ -213,8 +208,8 @@ averaged over both sides. Let fresh strips rest a day, and store them flat.
 The strip's value comes from [hx2-strip-calibration.xlsx](hx2-strip-calibration.xlsx): enter
 your strips' measured sizes and both-side readings, mark the strips whose E comes from a datasheet
 as anchors, and the sheet gives the value to apply (B10) and what every other strip should read
-after calibration (column R). The author's set calibrates `pla_9mm` at **9.4 N** (mean of the PLA
-and PETG anchors); PLA alone would give 8.68 N.
+after calibration (column R). The example data in the sheet (the probes in the photos) calibrates
+`pla_9mm` at **9.4 N** (mean of the PLA and PETG anchors); PLA alone would give 8.68 N.
 
 The force calibration (Calibrate with grams on the page) is optional: the rig correction covers
 the cell too. It's still useful for checking a cell with known masses.
@@ -240,5 +235,5 @@ Expected uncertainty: A vs B **1–2 %** (both probes calibrated on the same str
 - Measure **corresponding spans** of A and B (same side, same section of the run).
   Tension isn't uniform around a loop (idler friction), so Δ is only meaningful
   between equivalent spans.
-- Read at a fixed time after placing the probe (firmware "stable" flag) so creep doesn't
-  depend on the operator.
+- Wait until the reading is steady, and read after about the same time on each belt, so creep
+  affects both the same way.

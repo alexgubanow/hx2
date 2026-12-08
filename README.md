@@ -56,14 +56,16 @@ HX2 reads both live, so you can tension and balance them together.
 ## How it works
 
 ```
-          [load cell]──nose          nose on the far side of the belt,
-               ▼                     carried by the load cell
-  ════╗               ╔════
-      ╚═══╗       ╔═══╝            belt, pushed in by a FIXED deflection d
-   (O)    ╚═══════╝    (O)         two bearing posts on our side
-  bearing             bearing
-     |<───── s ─────>|
-  load cell ──► HX711 ──► MCU ──► OLED
+                     load cell
+                         │
+                         ▼ nose
+  ═══════════╗                     ╔═══════════   belt, over two bearing stacks
+            (O)═══╗           ╔═══(O)              and pushed in between them
+                  ╚═══╗   ╔═══╝                    by a FIXED deflection d
+                      ╚═══╝
+            |<────────── s ──────────>|
+
+  load cell ──► HX711 ──► ESP32-S3 ──► OLED, BLE
 ```
 
 Each probe is a small **3-point deflection fixture** with no moving parts. You
@@ -82,8 +84,8 @@ printer's belt span length**. It's the same math on a Voron, a Core One or a
 Bambu-style frame, as long as the fixture fits on a free straight span.
 
 Two probes (A and B) each have their own load cell, HX711, OLED and ESP32-S3 board, all inside the
-probe and powered over USB-C. The two boards link over BLE, and both show A and B. A phone connects to either board over BLE
-(a web page, [app/](app/)) for both readings, tare, hold, target and calibration; the boards
+probe and powered over USB-C. The two boards link over BLE, and both show A and B. A phone
+connects to either board over BLE (a web page, [app/](app/)) for both readings, tare, hold, target and calibration; the boards
 have no buttons. Each probe is calibrated on its own board, and the calibration is stored there.
 
 Full derivation, error budget, and how to compare with the Hz/pluck method:
@@ -111,7 +113,7 @@ the OLED in the frame, the HX711 and ESP32-S3 under the lids.
 
 Model renders and the parametric source: [cad/](cad/).
 
-Rough cost: **≈ $20–35** for the electronics plus printed parts. BOM: [docs/bom.md](docs/bom.md).
+Rough cost: **about 35–55 € for a pair of probes**, plus filament. BOM: [docs/bom.md](docs/bom.md).
 
 ## Repo layout
 
@@ -125,9 +127,9 @@ hx2/
 ├── docs/
 │   ├── measurement.md   method, math, Hz comparison, error budget
 │   ├── mcu.md           ESP32-S3: v1 SuperMini, v2 module on the PCB, pins
-│   ├── power.md         2–3× AAA, buck-boost, battery life
-│   ├── bom.md           parts list, cheap/local options, donor scales
-│   ├── risks.md         assumptions & design risks, with validation tests
+│   ├── power.md         v2 battery power: 2–3× AAA, buck-boost, battery life
+│   ├── bom.md           parts list and approximate cost
+│   ├── risks.md         accuracy and limitations: what affects a reading
 │   ├── hx2-strip-calibration.xlsx  strip readings -> calibration value
 │   └── img/             photos and probe renders
 ├── firmware/            main/ (app) + components/ (drivers, BLE), ESP-IDF
@@ -149,8 +151,8 @@ hx2/
 - [x] **v0.3: probe v1.** Printed and assembled from [cad/](cad/), crowned nose for a fixed load point.
       Same strip re-placed or flipped: within 0.1 N
 - [x] **v0.4: on-printer.** Creality K1C, 200 mm span: probe 9.9 N, pluck 10.16 N (2.6 %)
-- [x] **v1.0: DIY release.** Dev boards, printed probes, strip calibration, web page, documented build
-- [ ] **v1.x: more checks.** Pluck comparison on more printers (Trident AWD 300), noise and drift logs,
+- [x] **v1.0: DIY release.** ESP32-S3 SuperMini boards in printed probes, strip calibration, web page, documented build
+- [ ] **v1.x: more checks.** Pluck comparison on more printers, noise and drift logs,
       probe heads for short spans and stacked belts
 - [ ] **v2.0: product.** Custom PCB (ESP32-S3-WROOM-1 module, buck-boost from 2–3× AAA, USB-C),
       a standard purchasable load cell and a probe designed around it, enclosure, power switch, auto-off,

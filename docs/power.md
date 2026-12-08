@@ -1,8 +1,9 @@
 # Power
 
-This is the plan for the v2 custom PCB. The v1 probes run from USB-C (a phone charger or power bank).
+The v1 probes run from USB-C (a phone charger or power bank). This page is the planned battery power
+for v2, one custom PCB in each probe.
 
-**Decision:** 2 or 3 **AAA** cells, through one **buck-boost** regulator to 3.3 V. USB-C powers the board
+**Choice:** 2 or 3 **AAA** cells, through one **buck-boost** regulator to 3.3 V. USB-C powers the board
 too (flashing, console, bench use), and the batteries are never charged on the board.
 
 The board takes either cell count: the regulator covers both, so 2 vs 3 AAA is a choice of holder and
@@ -36,7 +37,7 @@ thermal pad: stencil and hot air, same as the module's ground pad.
 ```
 USB VBUS ──►|── Schottky ───────────────┐
                                          ├── VSYS ──► buck-boost ──► 3V3 ──► module, OLED,
-BAT+ ── switch ── P-MOSFET (ideal diode) ┘                                 ferrite ─► probes A/B
+BAT+ ── switch ── P-MOSFET (ideal diode) ┘                                 ferrite ─► HX711
                     gate ── VBUS, 100 k to GND
 BAT+ ── 1 M ──┬── 1 M ── GND        (battery sense, after the switch)
               └── GPIO1 (ADC1), 100 nF to GND
@@ -49,8 +50,8 @@ BAT+ ── 1 M ──┬── 1 M ── GND        (battery sense, after the 
   on the phone page), so nothing could wake them from deep sleep: the switch stays.
 - **Battery sense:** 1 M / 1 M halves 4.8 V to 2.4 V, inside the ADC range. The 100 nF gives the ADC a low-impedance
   source. Draw: about 2.4 µA at 4.8 V.
-- **Probes:** each probe connector gets a ferrite bead and 10 µF + 100 nF, so switching ripple stays out of the
-  HX711 excitation (see [risks.md](risks.md), supply noise).
+- **HX711 supply:** through a ferrite bead with 10 µF + 100 nF after it, so switching ripple stays out of the
+  load cell's excitation.
 
 ## Battery life (estimate, not measured)
 
@@ -66,7 +67,7 @@ BAT+ ── 1 M ──┬── 1 M ── GND        (battery sense, after the 
 
 The CPU figure is the uncertain one. Awake at 80 MHz the S3 draws ~20–30 mA; the firmware is
 built to sleep between events (see below), but how much of the time it really sleeps has not been
-measured yet. With it awake all the time, the total is ~30–55 mA (the earlier Arduino firmware).
+measured yet. With it awake all the time, the total would be ~30–55 mA.
 
 AAA alkaline holds roughly 1.2 Wh per cell at this drain. With ~85 % converter efficiency:
 
@@ -77,7 +78,6 @@ AAA alkaline holds roughly 1.2 Wh per cell at this drain. With ~85 % converter e
 
 3× AAA also stays above the regulator's start-up voltage longer. A tension check takes minutes, so
 either is enough with **auto-off**. Without it, a forgotten tool drains its cells in a few days.
-Measure the real current on the v1 probes before choosing.
 
 ## What the firmware does for battery life
 
@@ -94,12 +94,12 @@ Measure the real current on the v1 probes before choosing.
 **Two-board link:** BLE, not Wi-Fi/ESP-NOW. ESP-NOW needs the Wi-Fi receiver on all the time
 (~80–100 mA, a third of the battery life). BLE settings (`components/radio`, `sdkconfig.defaults`):
 
-- **TX power −24 dBm,** the lowest. The boards pair at under a metre, and the phone is in the
+- **TX power −24 dBm,** the lowest. The two probes are under a metre apart, and the phone is in the
   hand.
 - **Connected:** one connection event every 100 ms, matching the HX711's 10 samples per second.
   Between events the controller modem-sleeps (`CONFIG_BT_CTRL_MODEM_SLEEP`). Its sleep clock is
   the main crystal, kept powered in light sleep so the link keeps its timing; a 32 kHz crystal on
-  the PCB would save that current (see the to-dos).
+  the PCB would save that current (see below).
 - **Searching:** both boards advertise and scan. For 30 s after power-up or a lost link: advertise
   every 100 ms, scan 320 ms of every 1 s (link within ~1 s). After that, while the peer is off or
   away: advertise every 300 ms, scan 320 ms of every 10 s (3.2 % duty, link within ~10 s). Every
@@ -107,14 +107,13 @@ Measure the real current on the v1 probes before choosing.
   adverts, whichever phase each board is in.
 - **Linked:** no scanning. Each board advertises every 417.5 ms so the phone page can find it, also
   while a phone is connected (a new phone connection replaces the old one, so a reloaded page can
-  always reconnect). The interval is deliberately not a multiple of the 100 ms connection interval:
-  at 1000 ms every advert fell on the same slot as the peer link's connection event and kept being
-  deferred, and the phone took up to a minute to connect. A connected phone is asked for the same
+  always reconnect). The interval is deliberately not a multiple of the 100 ms connection interval,
+  so the adverts don't keep landing on the link's connection events and getting deferred. A connected phone is asked for the same
   100 ms interval (50–100 ms; the phone has the final say).
 
 **Recommendation:** 3× AAA if the enclosure allows it, 2× AAA for the smallest handheld.
 
-## Firmware to-dos for battery use
+## Not done yet (v2)
 
 - **Measure first:** battery current per board on 2× and 3× AAA, linked and searching, with USB
   unplugged.

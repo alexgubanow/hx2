@@ -1,12 +1,11 @@
 # MCU
 
-**Decision:**
+- **v1:** an ESP32-S3 SuperMini inside each probe (the probe's right bay is made for it), powered over
+  USB-C. Any ESP32-S3 board runs the firmware, but only the SuperMini fits the probe.
+- **v2 (planned):** a custom PCB with an **ESP32-S3 module**, the same chip, so the firmware carries over
+  unchanged. Battery power: [power.md](power.md).
 
-- **v1 (DIY):** an ESP32-S3 SuperMini inside each probe (the probe's right bay is made for it), powered over
-  USB-C. Any ESP32-S3 dev board runs the firmware, but only the SuperMini fits the probe.
-- **v2 custom PCB:** an **ESP32-S3 module**, the same chip as v1, so the firmware carries over unchanged.
-- **v2 power:** 2 or 3 AAA cells through a buck-boost regulator. See [power.md](power.md).
-- **Assembly:** the PCB is hand-assembled, so parts can come from DigiKey as well as LCSC.
+The pins below apply to both. The rest of the page is the v2 PCB design.
 
 ## Why an ESP32-S3 module
 
@@ -53,17 +52,16 @@ per build). All exist on the DevKitC-1, S3-Zero, S3 Super Mini and the modules.
 |---|---|
 | HX711 DOUT / SCK (one probe per board) | 4 / 5 |
 | OLED (0.91" SSD1306, I²C) SDA / SCL | 7 / 6 |
-| Battery voltage (planned) | 1 (ADC1) |
+| Battery voltage (v2) | 1 (ADC1) |
 
 Avoid the strapping pins (0, 3, 45, 46), USB (19, 20), flash/PSRAM (26..37) and UART0 (43, 44).
 
-## Considered and dropped
+## Other chips considered
 
-- **RP2040 / RP2354A:** the original plan (Pi Pico PoC, RP2354A PCB). Dropped when the PoC moved to ESP32-S3
-  boards: keeping one chip family avoids maintaining two firmware ports, and the module removes the
-  crystal, flash and core-regulator layout the RP2354A needed.
-- **STM32 with crystal-less USB** (F042, F072, C071): costs more for less headroom in stock, no drag-and-drop
-  flashing. Cheap STM32s in stock (G031, C011, F030) have **no USB**.
+- **RP2040 / RP2354A:** no radio, so the two probes would need a cable or a second chip to link, and the PCB
+  would need its own crystal, flash and core-regulator layout.
+- **STM32 with crystal-less USB** (F042, F072, C071): more expensive for less headroom, and no radio either.
+  The cheap ones (G031, C011, F030) have no USB.
 - **Bare ESP32-S3 chip:** needs external flash, a 40 MHz crystal and RF layout. The module costs a few euros more
   and removes all of that.
 
@@ -77,6 +75,6 @@ critical section: if SCK stays high for more than 60 µs, the HX711 powers down.
 
 ## PCB analog notes
 
-- **On the board:** feed the probe connector through a ferrite bead with 10 µF + 100 nF after it,
-  so the buck-boost ripple doesn't reach the HX711 excitation. Keep the connectors away from USB,
-  the regulator's inductor and the OLED lines.
+- Feed the HX711 through a ferrite bead with 10 µF + 100 nF after it, so the buck-boost ripple doesn't
+  reach the load cell's excitation. Keep the HX711 and the cell wires away from USB, the regulator's
+  inductor and the OLED lines.

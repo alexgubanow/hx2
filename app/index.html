@@ -139,12 +139,12 @@
         <button id="calReset">Reset</button>
       </div>
       <p>Rig correction: reference strip (or a belt of known tension) on the probe; enter its tension.
-        For the PLA 9 mm strip see docs/measurement.md.</p>
+        How to get the strip's value: <a href="https://github.com/alexgubanow/hx2/blob/main/docs/measurement.md#calibration-per-probe-stored-on-its-board" target="_blank" rel="noopener">calibration</a>.</p>
       <div class="row">
         <label>N <input id="rigN" type="number" inputmode="decimal" value="9.81"></label>
         <button id="calT">Apply</button>
       </div>
-      <p>Fixture geometry: anvil span and plunger deflection.</p>
+      <p>Probe geometry: bearing span s and nose deflection d (probe v1: 80 and 2.5).</p>
       <div class="row">
         <label>s mm <input id="geoS" type="number" inputmode="decimal" value="80"></label>
         <label>d mm <input id="geoD" type="number" inputmode="decimal" value="2.5"></label>

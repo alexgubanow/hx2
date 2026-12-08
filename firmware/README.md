@@ -10,8 +10,8 @@ Both boards run the same firmware, for a 0.91" SSD1306 128×32 I²C OLED. Which 
 measures is a saved setting (`chan`, or Setup on the phone page), so there is one env, `hx2`.
 
 ```
-pio run -t upload --upload-port COM6     # board's native USB port
-pio device monitor --port COM6
+pio run -t upload --upload-port <port>     # the board's native USB port, e.g. COM5 or /dev/ttyACM0
+pio device monitor --port <port>
 ```
 
 With one board plugged in, `--upload-port` can be left out. `pio device list` shows each board as
@@ -71,8 +71,7 @@ console REPL task ──────────────┘    (commands)
 - **Cores:** CPU0 runs only the BLE controller and the NimBLE host. Everything else runs on
   CPU1 and is set up from CPU1, so that the drivers' interrupts (console, I²C, GPIO) are
   allocated there as well. With the USB console's interrupt on CPU0, the BLE controller's
-  interrupt starved that core during scanning until the interrupt watchdog reset the chip
-  (ESP-IDF 6.1.1).
+  interrupt starved that core during scanning until the interrupt watchdog reset the chip.
 - **Console output never blocks:** with no terminal reading the USB port, each write to it waits up
   to 50 ms. So logs and command output go into a RAM ring buffer that a low-priority task drains;
   if it is full, text is dropped (`show` prints the count), not waited for.
@@ -121,7 +120,7 @@ link forms about a second after power-up.
 
 - **Set each board's belt once:** `chan a` on one board, `chan b` on the other, then `save`. A fresh
   board defaults to A.
-- Each board calibrates its own probe (`cal`, `save` on that board).
+- Each board calibrates its own probe: reference strip on it, `rig <N>`, then `save` on that board.
 - **Tare** (phone or `tare`) zeroes both boards at once. **Target** is set on both too.
 - Boards only link within the same link group (Kconfig, default 0). Give a second HX2 pair nearby a
   different group.
@@ -147,7 +146,7 @@ chan a                this board's probe measures belt A (b for B); then save
 tare [a|b]            zero both belts, or just one, on whichever board has it (probes unloaded)
 cal 200               200 g resting on this probe's nose (probe upside down, nose up; readings are
                       unsigned, so the mass and a belt may press the nose either way)
-rig 9.4               reference strip (or a belt of known tension) on this probe: its tension in N
+rig <N>               reference strip (or a belt of known tension) on this probe: its tension in N
 fix 80 2.5            this probe's geometry s=80 mm, d=2.5 mm
 target 9mm            target range: 6mm | 9mm | <N> | <min_N> <max_N>; sets and saves both boards
 hold [on|off]         freeze the display (toggle without an argument)
@@ -168,5 +167,5 @@ Runs on the two v1 probes (ESP32-S3 SuperMini): BLE link, tare across boards, ho
 with a reference strip ([docs/measurement.md](../docs/measurement.md#calibration-per-probe-stored-on-its-board)).
 Phone service tested from a PC BLE client against both boards (live readings, every command,
 status text, rejected commands) while the boards stayed linked.
-Soak-tested for several minutes with repeated link drops. Chip temperature 44–47 °C (the earlier
-Arduino firmware ran at 62–67 °C). **Not yet measured:** noise and drift, and battery current (v2).
+Soak-tested for several minutes with repeated link drops; chip temperature 44–47 °C.
+**Not yet measured:** noise and drift, and battery current (v2).
