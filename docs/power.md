@@ -1,5 +1,7 @@
 # Power
 
+This is the plan for the v2 custom PCB. The v1 probes run from USB-C (a phone charger or power bank).
+
 **Decision:** 2 or 3 **AAA** cells, through one **buck-boost** regulator to 3.3 V. USB-C powers the board
 too (flashing, console, bench use), and the batteries are never charged on the board.
 

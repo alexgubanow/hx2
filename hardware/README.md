@@ -1,9 +1,9 @@
 # hardware/
 
-Wiring, schematic and, after the PoC, the custom PCB. v0 is a breadboard
-build on an ESP32-S3 dev board.
+Wiring, and later the v2 custom PCB. v1 is wired point to point inside the probe: an ESP32-S3 SuperMini,
+an HX711 module and a 0.91" OLED, with short wires (assembly in [cad/README.md](../cad/README.md#assembly)).
 
-## Wiring (v0, ESP32-S3)
+## Wiring (v1, ESP32-S3)
 
 Two identical boards, one probe each. Both use the same pins:
 
@@ -57,9 +57,7 @@ cell S  (signal) ────────────── HX711 A+
 ## Notes
 
 - Run the HX711s from 3.3 V (same logic level as the MCU). Put 10 µF + 100 nF at each module.
-- Each HX711 sits **inside its probe head**, a few cm from the load cell. The cable to the
-  board carries only VCC, GND, DOUT, SCK (GX12/JST connector).
-  Put 10 µF + 100 nF at the HX711 end of the cable. Keep cables ≤1 m, because SCK pulses are
-  ~1 µs and long cables round them off.
+- The HX711 sits **inside the probe**, a few cm from the load cell, next to the ESP32-S3. Keep the
+  wires short: SCK pulses are ~1 µs, and long wires round them off and pick up noise.
 - PCB notes (ESP32-S3 module, hand assembly, analog layout) are in [docs/mcu.md](../docs/mcu.md);
-  AAA power in [docs/power.md](../docs/power.md).
+  AAA power (v2) in [docs/power.md](../docs/power.md).

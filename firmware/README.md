@@ -164,9 +164,9 @@ probes unloaded. If the HX711 doesn't answer within 1.5 s, the saved offset stay
 
 ## Status
 
-Runs on the two PoC boards (ESP32-S3 Super Mini): BLE link, tare across boards, hold, console.
+Runs on the two v1 probes (ESP32-S3 SuperMini): BLE link, tare across boards, hold, console, calibration
+with a reference strip ([docs/measurement.md](../docs/measurement.md#calibration-per-probe-stored-on-its-board)).
 Phone service tested from a PC BLE client against both boards (live readings, every command,
 status text, rejected commands) while the boards stayed linked.
 Soak-tested for several minutes with repeated link drops. Chip temperature 44–47 °C (the earlier
-Arduino firmware ran at 62–67 °C). **Not yet measured:** battery current, noise and drift,
-calibration.
+Arduino firmware ran at 62–67 °C). **Not yet measured:** noise and drift, and battery current (v2).

@@ -81,8 +81,8 @@ risks are elsewhere:
   into the excitation voltage. Add bulk + 100 nF caps at each HX711. On the custom PCB the
   buck-boost ripple is the main source: filter each probe feed (ferrite + 10 µF + 100 nF), see
   [power.md](power.md).
-- **Long probe cables.** Use twisted/shielded cable and keep the HX711 **in the probe or at the
-  connector**, so only digital lines run down the cable.
+- **Long probe cables.** v1 has none: the HX711 and the ESP32-S3 sit in the probe, a few cm from the cell.
+  If a later design moves the board out, keep the HX711 in the probe so only digital lines run down the cable.
 - Clone HX711 boards vary (wrong RATE strapping, missing caps). Check each one.
 - **Test:** both cells unloaded for 10 min. Log noise (p-p over 1 s) and drift.
 

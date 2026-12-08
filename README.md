@@ -78,8 +78,8 @@ The fixture sets `s`, not the printer, so the reading **doesn't depend on the
 printer's belt span length**. It's the same math on a Voron, a Core One or a
 Bambu-style frame, as long as the fixture fits on a free straight span.
 
-Two probes (A and B) each have their own load cell, HX711 and ESP32-S3 board. The two
-boards link over BLE, and both show A and B. A phone connects to either board over BLE
+Two probes (A and B) each have their own load cell, HX711, OLED and ESP32-S3 board, all inside the
+probe and powered over USB-C. The two boards link over BLE, and both show A and B. A phone connects to either board over BLE
 (a web page, [app/](app/)) for both readings, tare, hold, target and calibration; the boards
 have no buttons. Each probe is calibrated on its own board, and the calibration is stored there.
 
@@ -90,12 +90,12 @@ Full derivation, error budget, and how to compare with the Hz/pluck method:
 
 | Part | Choice | Notes |
 |---|---|---|
-| MCU | **ESP32-S3**: dev board for the PoC, ESP32-S3-WROOM-1 module on the custom PCB | [docs/mcu.md](docs/mcu.md) |
-| Power | 2 or 3× AAA through a buck-boost to 3.3 V, or USB-C | [docs/power.md](docs/power.md) |
+| MCU | **ESP32-S3**: v1, a SuperMini board inside each probe; v2, an ESP32-S3-WROOM-1 module on the custom PCB | [docs/mcu.md](docs/mcu.md) |
+| Power | v1: USB-C (a phone charger or power bank). v2: 2 or 3× AAA through a buck-boost to 3.3 V | [docs/power.md](docs/power.md) |
 | ADC | 2× HX711 module | one per probe/board, **inside the probe head**, 10 SPS mode |
-| Sensor | 2× load cell | PoC: salvaged spoon-scale cells. Later: one documented standard cell |
+| Sensor | 2× load cell | v1: salvaged spoon-scale cells. v2: one documented standard cell |
 | Display | OLED: 0.91" 128×32 SSD1306, I²C | white or green, no e-ink (too slow for live adjusting) |
-| Probe | printed frame, 2× posts of 3× 625ZZ bearings, printed nose sleeve on the cell | model, parameters and assembly in [cad/](cad/) |
+| Probe | printed frame, nose sleeve, cell plug and lids; 2× posts of 3× 625ZZ bearings; the HX711, OLED and ESP32-S3 inside | model, parameters and assembly in [cad/](cad/) |
 
 Two v1 probes, printed and assembled: 3× 625ZZ per post, the white crowned nose on the load cell,
 the OLED in the frame, the HX711 and ESP32-S3 under the lids.

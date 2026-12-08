@@ -2,9 +2,10 @@
 
 **Decision:**
 
-- **Proof of concept:** ESP32-S3 dev boards (DevKitC-1, S3-Zero or S3 Super Mini), on hand since 2026-12.
-- **Custom PCB:** an **ESP32-S3 module**, the same chip as the PoC, so the firmware carries over unchanged.
-- **Power:** 2 or 3 AAA cells through a buck-boost regulator. See [power.md](power.md).
+- **v1 (DIY):** an ESP32-S3 SuperMini inside each probe (the probe's right bay is made for it), powered over
+  USB-C. Any ESP32-S3 dev board runs the firmware, but only the SuperMini fits the probe.
+- **v2 custom PCB:** an **ESP32-S3 module**, the same chip as v1, so the firmware carries over unchanged.
+- **v2 power:** 2 or 3 AAA cells through a buck-boost regulator. See [power.md](power.md).
 - **Assembly:** the PCB is hand-assembled, so parts can come from DigiKey as well as LCSC.
 
 ## Why an ESP32-S3 module
