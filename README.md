@@ -7,19 +7,22 @@
 ```
 
 **HX2** measures the tension of both CoreXY belts (A and B) at the same time
-and shows you the one number that matters most: **the difference between them (Δ)**.
+and shows you what matters most: **how far apart they are**.
+
+Each probe's 0.91" OLED shows both belts, in N, as bars against the same target:
 
 ```
-┌────────────────────────┐
-│ A        14.82 N   =   │
-│ B        15.61 N   =   │
-│────────────────────────│
-│ Δ        -0.79 N  -5%  │
-└────────────────────────┘
+┌────────────────────────────┐
+│A ███████▌     |        6.1 │   far off: the bar fills from the left, the target is the mark |
+│b              |███     9.9 │   close: zoomed, the bar grows from the mark (here: a bit high)
+└────────────────────────────┘
 ```
 
-> **Status: v1.0, a working DIY tool.** Two ESP32-S3 dev boards with printed v1 probes, linked over
-> BLE, with a web page for live readings and control. Each probe is calibrated with a printed
+Within ±20 % of the target the bar zooms in around the mark, and inside the target range it turns into
+a frame. The phone page shows the same two readings and the difference, **A − B**.
+
+> **Status: v1.0, a working DIY tool.** Two printed v1 probes, each with its own ESP32-S3 board inside,
+> linked over BLE, with a web page for live readings and control. Each probe is calibrated with a printed
 > reference strip ([how](docs/measurement.md#calibration-per-probe-stored-on-its-board)): readings
 > repeat within 0.1 N, and a K1C belt read 9.9 N on the probe against 10.16 N by pluck (2.6 %).
 >
